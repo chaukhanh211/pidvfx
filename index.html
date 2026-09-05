@@ -82,26 +82,9 @@
 
         <!-- Rendered dynamically by script/controller.js -->
         <div class="portfolio-grid" id="portfolioGrid"></div>
-    </section>
-
-    <!-- 4. About Us Section (Studio Bio, 4 Service Pillars & Partners Showcase) -->
-    <section class="studio-section" id="about" style="border-top: 1px solid var(--border-color);">
-        <div class="section-header-center">
-            <h2 class="section-title">About Us</h2>
-            <p class="section-desc">Crafting high-end computer graphics and visual storytelling from concept to final frame.</p>
-        </div>
-
-        <div class="about-intro-box">
-            <p class="about-highlight-text">
-                PID VFX is a boutique 3D & Visual Effects Post-Production House based in Ho Chi Minh City, Vietnam.
-            </p>
-            <p class="about-subtext">
-                With a passionate team of specialized artists, technical directors, and animators, we partner with top agencies, directors, and production houses worldwide to deliver striking visual effects, complex character rigging, and photo-real CGI across commercials, feature films, and video games.
-            </p>
-        </div>
 
         <!-- Featured Movie Projects Poster Slider -->
-        <div class="movie-slider-section">
+        <div class="movie-slider-section" style="margin-top: 100px; padding-top: 80px; border-top: 1px solid var(--border-color);">
             <div class="movie-slider-header">
                 <h3 class="movie-slider-title">Featured Films & Series</h3>
                 <div class="movie-slider-nav">
@@ -120,71 +103,114 @@
                 </div>
             </div>
         </div>
+    </section>
 
-        <!-- Partners Showcase (Spideration Style) -->
-        <div class="partners-wrapper">
-            <div class="partners-bar-header">Trusted By Leading Brands & Productions</div>
-            <div class="partners-grid">
-                <div class="partner-item"><span class="partner-name">Tiger Beer</span></div>
-                <div class="partner-item"><span class="partner-name">WAVVE TV</span></div>
-                <div class="partner-item"><span class="partner-name">Riot Games</span></div>
-                <div class="partner-item"><span class="partner-name">Number 1</span></div>
-                <div class="partner-item"><span class="partner-name">VNG Games</span></div>
-                <div class="partner-item"><span class="partner-name">Hanwha</span></div>
+    <!-- 4. About Us Section (Located Under Featured Films & Series and Above Contact) -->
+    <section class="studio-section" id="about" style="border-top: 1px solid var(--border-color);">
+        <div class="section-header-center">
+            <h2 class="section-title">About Us</h2>
+            <p class="section-desc">Crafting high-end computer graphics and visual storytelling from concept to final frame.</p>
+        </div>
+
+        <div class="about-showcase-container">
+            <div class="about-studio-card">
+                <div class="about-quote-badge"><i class="fas fa-cube"></i> BOUTIQUE VFX & CGI STUDIO</div>
+                <p class="about-subtext">
+                    With a passionate team of specialized artists, technical directors, and animators, we partner with top agencies, directors, and production houses worldwide to deliver striking visual effects, complex character rigging, and photo-real CGI across commercials, feature films, and video games.
+                </p>
+
+                <div class="about-pillars-grid">
+                    <div class="about-pillar-item">
+                        <div class="about-pillar-icon"><i class="fas fa-film"></i></div>
+                        <div class="about-pillar-text">
+                            <h4>Feature Films & TV</h4>
+                            <p>VFX & Compositing for global cinema and streaming series.</p>
+                        </div>
+                    </div>
+                    <div class="about-pillar-item">
+                        <div class="about-pillar-icon"><i class="fas fa-cubes"></i></div>
+                        <div class="about-pillar-text">
+                            <h4>3D & Character Rigging</h4>
+                            <p>High-end character setups, FX simulation & creature pipeline.</p>
+                        </div>
+                    </div>
+                    <div class="about-pillar-item">
+                        <div class="about-pillar-icon"><i class="fas fa-tv"></i></div>
+                        <div class="about-pillar-text">
+                            <h4>Commercial TVC</h4>
+                            <p>Photo-real CGI & visual branding for leading international brands.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- 5. Contact Section (Spideration Clean Contact Layout & Map Embed) -->
+    <!-- 5. Contact Section (Spideration Clean Contact Layout) -->
     <section class="studio-section" id="contact" style="border-top: 1px solid var(--border-color);">
         <div class="section-header-center">
             <h2 class="section-title">Contact</h2>
             <p class="section-desc">Have a project in mind? Let's connect and bring your vision to life.</p>
         </div>
 
-        <div class="contact-section-inner">
-            <div class="contact-address">
-                <i class="fas fa-map-marker-alt" style="color: var(--accent-red); margin-right: 8px;"></i>
-                Ho Chi Minh City, Vietnam
+        <div class="contact-showcase-container">
+            <div class="contact-cards-grid">
+                <a href="mailto:pidvfx@gmail.com" class="contact-action-card" title="Send email to PID VFX">
+                    <div class="contact-card-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="contact-card-details">
+                        <span class="contact-card-label">EMAIL INQUIRY</span>
+                        <p class="contact-card-value">pidvfx@gmail.com</p>
+                    </div>
+                    <div class="contact-card-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="https://www.youtube.com/@pidvfx" target="_blank" rel="noopener" class="contact-action-card" title="View YouTube Playlist">
+                    <div class="contact-card-icon youtube-icon-accent">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <div class="contact-card-details">
+                        <span class="contact-card-label youtube-label-accent">PORTFOLIO PLAYLIST</span>
+                        <p class="contact-card-value">YouTube @pidvfx</p>
+                    </div>
+                    <div class="contact-card-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
             </div>
 
-            <div class="contact-meta-list">
-                <div class="contact-meta-item">
-                    <span class="meta-label">MAIL</span>
-                    <a href="mailto:pidvfx@gmail.com">pidvfx@gmail.com</a>
+            <!-- Social Channels Bar -->
+            <div class="social-channels-bar">
+                <span class="social-bar-label">FOLLOW OUR SOCIAL CHANNELS</span>
+                <div class="social-bar-items">
+                    <a href="https://www.facebook.com/pidvfx/" target="_blank" rel="noopener" class="social-circle-btn" title="Facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <!-- <a href="https://www.linkedin.com/in/duydaopidvfx/" target="_blank" rel="noopener" class="social-circle-btn" title="LinkedIn">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a> -->
+                    <a href="https://www.youtube.com/@pidvfx" target="_blank" rel="noopener" class="social-circle-btn" title="YouTube">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                    <a href="mailto:pidvfx@gmail.com" class="social-circle-btn" title="Email Us">
+                        <i class="fas fa-envelope"></i>
+                    </a>
                 </div>
-                <div class="contact-meta-item">
-                    <span class="meta-label">PORTFOLIO</span>
-                    <a href="https://www.youtube.com/@pidvfx" target="_blank" rel="noopener">YouTube Showreel Playlist</a>
-                </div>
-            </div>
-
-            <!-- Social Channels -->
-            <div class="social-channels">
-                <a href="https://www.facebook.com/pidvfx/" target="_blank" rel="noopener" class="social-circle-btn" title="Facebook">
-                    <i class="fab fa-facebook-f"></i>
-                </a>
-                <!-- <a href="https://www.linkedin.com/in/duydaopidvfx/" target="_blank" rel="noopener" class="social-circle-btn" title="LinkedIn">
-                    <i class="fab fa-linkedin-in"></i>
-                </a> -->
-                <a href="https://www.youtube.com/@pidvfx" target="_blank" rel="noopener" class="social-circle-btn" title="YouTube">
-                    <i class="fab fa-youtube"></i>
-                </a>
-                <a href="mailto:pidvfx@gmail.com" class="social-circle-btn" title="Email Us">
-                    <i class="fas fa-envelope"></i>
-                </a>
             </div>
         </div>
 
-        <!-- Google Maps Embed (Ho Chi Minh City) -->
-        <div class="map-embed-wrapper">
+        <!-- Google Maps Embed (Optional backup) -->
+        <!-- <div class="map-embed-wrapper">
             <iframe 
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d125419.06821217036!2d106.62966385!3d10.776889!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317529292e42c671%3A0x9c42502664c18f3a!2sHo%20Chi%20Minh%20City%2C%20Vietnam!5e0!3m2!1sen!2s!4v1709600000000!5m2!1sen!2s" 
                 title="PID VFX Location Map"
                 loading="lazy" 
                 referrerpolicy="no-referrer-when-downgrade">
             </iframe>
-        </div>
+        </div> -->
     </section>
 
     <!-- 6. Footer (Minimalist & Clean) -->

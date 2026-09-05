@@ -217,7 +217,18 @@
 
     function handleScrollSpy() {
         const sections = document.querySelectorAll('section[id]');
-        const scrollPosition = window.scrollY + 160;
+        const navHeight = navbar ? navbar.offsetHeight : 70;
+        const scrollPosition = window.scrollY + navHeight + 50;
+
+        // Special case: near bottom of page activates contact
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 60) {
+            const contactLink = document.querySelector('.nav-menu a[href="#contact"]');
+            if (contactLink) {
+                document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
+                contactLink.classList.add('active');
+                return;
+            }
+        }
 
         sections.forEach(section => {
             const sectionTop = section.offsetTop;
@@ -237,6 +248,29 @@
 
     // 4. Bind All Event Handlers
     function bindEvents() {
+        // Smooth navigation clicks with navbar offset
+        const allNavLinks = document.querySelectorAll('.nav-menu a[href^="#"], .brand-group[href^="#"]');
+        allNavLinks.forEach(link => {
+            link.addEventListener('click', function (e) {
+                const targetId = this.getAttribute('href');
+                if (!targetId || targetId === '#') return;
+                const targetEl = document.querySelector(targetId);
+                if (targetEl) {
+                    e.preventDefault();
+                    const navHeight = navbar ? navbar.offsetHeight : 70;
+                    const elementPosition = targetEl.getBoundingClientRect().top + window.pageYOffset;
+                    const offsetPosition = elementPosition - navHeight;
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+                    if (navMenu) navMenu.classList.remove('open');
+                    document.querySelectorAll('.nav-menu a').forEach(l => l.classList.remove('active'));
+                    const correspondingNav = document.querySelector(`.nav-menu a[href="${targetId}"]`);
+                    if (correspondingNav) correspondingNav.classList.add('active');
+                }
+            });
+        });
         // Lightbox Close
         if (lightboxClose) {
             lightboxClose.addEventListener('click', closeLightbox);

@@ -330,6 +330,7 @@ a:hover {
     margin: 0 auto;
     padding-left: 40px;
     padding-right: 40px;
+    scroll-margin-top: 80px;
 }
 
 .section-header-center {
@@ -498,34 +499,118 @@ a:hover {
 }
 
 /* ==========================================================================
-   ABOUT US & SERVICES (Studio Bio, Services Cards, Brand Partners)
+   ABOUT US SECTION (Premium Cinematic Studio Presentation)
    ========================================================================== */
-.about-intro-box {
-    max-width: 900px;
-    margin: 0 auto 70px;
-    text-align: center;
+.about-showcase-container {
+    max-width: 1080px;
+    margin: 0 auto 64px;
 }
 
-.about-highlight-text {
-    font-size: clamp(18px, 2.4vw, 26px);
-    font-weight: 400;
-    line-height: 1.6;
-    color: #e2e5eb;
-    margin-bottom: 24px;
+.about-studio-card {
+    background: linear-gradient(145deg, rgba(22, 22, 28, 0.75) 0%, rgba(12, 12, 16, 0.88) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-top: 2px solid var(--accent-red);
+    border-radius: 12px;
+    padding: 44px 40px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 35px rgba(229, 9, 20, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.about-studio-card::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(229, 9, 20, 0.12) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.about-quote-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-red);
+    margin-bottom: 20px;
+    padding: 5px 14px;
+    background: rgba(229, 9, 20, 0.08);
+    border: 1px solid rgba(229, 9, 20, 0.25);
+    border-radius: 30px;
+}
+
+.about-headline-quote {
+    font-size: clamp(20px, 2.5vw, 27px);
+    font-weight: 600;
+    line-height: 1.55;
+    color: #ffffff;
+    margin: 0 0 18px 0;
+    letter-spacing: -0.01em;
+}
+
+.about-headline-quote span.accent-text {
+    color: #f87171;
+    font-weight: 700;
 }
 
 .about-subtext {
-    font-size: 15px;
-    color: var(--text-secondary);
-    line-height: 1.8;
+    font-size: clamp(16px, 1.8vw, 18px);
+    color: #e2e8f0;
+    line-height: 1.85;
+    margin: 0 0 32px 0;
 }
 
-/* Services 4 Cards Grid */
-.services-grid {
+/* Studio 3 Capabilities Grid */
+.about-pillars-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-    margin-bottom: 90px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.about-pillar-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.about-pillar-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: rgba(229, 9, 20, 0.12);
+    border: 1px solid rgba(229, 9, 20, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-red);
+    font-size: 17px;
+}
+
+.about-pillar-text h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 5px 0;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.about-pillar-text p {
+    font-size: 13px;
+    color: #9ca3af;
+    line-height: 1.5;
+    margin: 0;
 }
 
 /* ==========================================================================
@@ -788,62 +873,133 @@ a:hover {
 }
 
 /* ==========================================================================
-   CONTACT SECTION (Details, Social Icons, Google Map Embed)
+   CONTACT SECTION (Details, Action Cards & Social Channels)
    ========================================================================== */
-.contact-section-inner {
-    text-align: center;
-    margin-bottom: 60px;
+.contact-showcase-container {
+    max-width: 920px;
+    margin: 0 auto;
 }
 
-.contact-address {
-    font-size: clamp(16px, 2vw, 20px);
-    font-weight: 500;
-    color: #e5e7eb;
-    margin-bottom: 30px;
-    letter-spacing: 0.02em;
+.contact-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-bottom: 44px;
 }
 
-.contact-meta-list {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 40px;
-    margin-bottom: 36px;
-}
-
-.contact-meta-item {
+.contact-action-card {
+    background: linear-gradient(145deg, rgba(22, 22, 28, 0.75) 0%, rgba(12, 12, 16, 0.88) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 30px 28px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 15px;
-    color: #d1d5db;
+    gap: 20px;
+    text-decoration: none;
+    transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    position: relative;
+    overflow: hidden;
 }
 
-.contact-meta-item .meta-label {
+.contact-action-card:hover {
+    border-color: rgba(229, 9, 20, 0.45);
+    background: linear-gradient(145deg, rgba(28, 22, 24, 0.85) 0%, rgba(16, 12, 14, 0.95) 100%);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(229, 9, 20, 0.12);
+}
+
+.contact-card-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: rgba(229, 9, 20, 0.12);
+    border: 1px solid rgba(229, 9, 20, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-red);
+    font-size: 20px;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+}
+
+.contact-action-card:hover .contact-card-icon {
+    background: var(--accent-red);
+    color: #ffffff;
+    transform: scale(1.05);
+}
+
+.contact-card-icon.youtube-icon-accent {
+    color: #ff0000;
+    background: rgba(255, 0, 0, 0.12);
+    border-color: rgba(255, 0, 0, 0.3);
+}
+
+.contact-action-card:hover .contact-card-icon.youtube-icon-accent {
+    background: #ff0000;
+    color: #ffffff;
+}
+
+.contact-card-details {
+    flex-grow: 1;
+}
+
+.contact-card-label {
     font-family: var(--font-heading);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--accent-red);
+    margin-bottom: 5px;
+    display: block;
 }
 
-.contact-meta-item a {
-    color: #fff;
-    font-weight: 500;
+.contact-card-label.youtube-label-accent {
+    color: #ff5555;
 }
 
-.contact-meta-item a:hover {
-    color: var(--accent-red);
+.contact-card-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    word-break: break-word;
 }
 
-/* Social Icon Channels */
-.social-channels {
+.contact-card-arrow {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.contact-action-card:hover .contact-card-arrow {
+    color: #ffffff;
+    transform: translateX(4px);
+}
+
+/* Social Channels Bar */
+.social-channels-bar {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    gap: 18px;
-    margin-bottom: 50px;
+    gap: 16px;
+    padding-top: 10px;
+}
+
+.social-bar-label {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #6b7280;
+}
+
+.social-bar-items {
+    display: flex;
+    gap: 16px;
 }
 
 .social-circle-btn {
@@ -1175,6 +1331,20 @@ a:hover {
         width: 40px;
         height: 40px;
         font-size: 20px;
+    }
+
+    .about-pillars-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .about-studio-card {
+        padding: 32px 20px;
+    }
+
+    .contact-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
     }
 
     .lightbox-arrow {
