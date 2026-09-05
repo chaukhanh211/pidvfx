@@ -455,8 +455,8 @@
                 "image": "imgThumb/movies/an thuong ai men.jpg"
         },
         {
-                "name": "Tim Xc",
-                "image": "imgThumb/movies/tim xc.jpg"
+                "name": "Tìm Xác",
+                "image": "imgThumb/movies/tim xac.jpg"
         },
         {
                 "name": "Train to Busan",
@@ -574,39 +574,48 @@
     const STORAGE_KEY = "pidvfx_site_data";
 
     async function syncDynamicData() {
-        // 1. Check local storage cache
+        let webhookUrl = null;
+
+        // 1. Check local storage cache (instant load for device that visited admin)
         try {
             const cached = localStorage.getItem(STORAGE_KEY);
             if (cached) {
-                applyData(JSON.parse(cached));
+                const parsed = JSON.parse(cached);
+                applyData(parsed);
+                if (parsed.settings && parsed.settings.googleDriveWebhookUrl) {
+                    webhookUrl = parsed.settings.googleDriveWebhookUrl;
+                }
             }
         } catch (e) {}
 
-        // 2. Fetch data/site_data.json
+        // 2. Fetch bundled data/site_data.json (instant load for phone & guest visitors)
         try {
-            const resp = await fetch('data/site_data.json');
+            const resp = await fetch('data/site_data.json?v=' + Date.now());
             if (resp.ok) {
                 const data = await resp.json();
                 applyData(data);
+                if (!webhookUrl && data.settings && data.settings.googleDriveWebhookUrl) {
+                    webhookUrl = data.settings.googleDriveWebhookUrl;
+                }
             }
         } catch (e) {}
 
-        // 3. If Google Drive Webhook configured, pull real-time data
-        try {
-            const cached = localStorage.getItem(STORAGE_KEY);
-            const webhookUrl = cached && JSON.parse(cached).settings && JSON.parse(cached).settings.googleDriveWebhookUrl;
-            if (webhookUrl) {
-                const gResp = await fetch(webhookUrl);
+        // 3. If Google Drive Webhook configured, pull real-time data from Google Cloud
+        if (webhookUrl) {
+            try {
+                const gResp = await fetch(webhookUrl + (webhookUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
                 if (gResp.ok) {
                     const gData = await gResp.json();
                     if (gData && (gData.projects || gData.movies)) {
                         applyData(gData);
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(gData));
+                        try {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(gData));
+                        } catch (err) {}
                     }
                 }
+            } catch (e) {
+                console.log("Drive webhook sync skipped, using bundled data", e);
             }
-        } catch (e) {
-            console.log("Drive webhook sync skipped, using local data", e);
         }
     }
 
