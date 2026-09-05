@@ -323,24 +323,31 @@
             const isActive = m.active !== false;
             return `
                 <tr>
-                    <td style="color: var(--text-muted);">${idx + 1}</td>
-                    <td>
+                    <td style="color: var(--text-muted); font-weight: 600; width: 60px;">
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;" onclick="window.adminApp.moveMovie(${idx}, -1)" title="Lên" ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''}><i class="fas fa-chevron-up"></i></button>
+                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;" onclick="window.adminApp.moveMovie(${idx}, 1)" title="Xuống" ${idx === movies.length - 1 ? 'disabled style="opacity:0.3;"' : ''}><i class="fas fa-chevron-down"></i></button>
+                        </div>
+                    </td>
+                    <td style="width: 70px;">
                         <img src="${m.image}" class="thumb-preview-poster" alt="${m.name}" onerror="this.src='images/logo-white.png';">
                     </td>
-                    <td>
+                    <td style="min-width: 180px;">
                         <div class="item-title">${m.name}</div>
                     </td>
-                    <td>
-                        <code style="color: #a0a5ad; font-size: 11px;">${m.image}</code>
+                    <td style="max-width: 250px;">
+                        <div style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${m.image}">
+                            <code style="color: #a0a5ad; font-size: 11px;">${m.image}</code>
+                        </div>
                     </td>
-                    <td>
+                    <td style="width: 110px; text-align: center; white-space: nowrap;">
                         <span class="status-pill ${isActive ? 'active' : 'inactive'}" onclick="window.adminApp.toggleMovieActive(${idx})" title="Click để bật/tắt">
                             ${isActive ? '● Hiển thị' : '○ Đang ẩn'}
                         </span>
                     </td>
-                    <td>
+                    <td style="width: 120px; text-align: right; white-space: nowrap;">
                         <div class="row-actions" style="justify-content: flex-end;">
-                            <button class="btn-icon" onclick="window.adminApp.editMovie(${idx})" title="Chỉnh sửa"><i class="fas fa-pencil-alt"></i></button>
+                            <button class="btn-icon" onclick="window.adminApp.editMovie(${idx})" title="Chỉnh sửa"><i class="fas fa-edit"></i></button>
                             <button class="btn-icon btn-delete" onclick="window.adminApp.deleteMovie(${idx})" title="Xóa"><i class="fas fa-trash-alt"></i></button>
                         </div>
                     </td>
@@ -362,6 +369,16 @@
             state.projects[index] = state.projects[newIndex];
             state.projects[newIndex] = temp;
             renderProjectsTable();
+            autoSaveLocal();
+        },
+
+        moveMovie: function (index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= state.movies.length) return;
+            const temp = state.movies[index];
+            state.movies[index] = state.movies[newIndex];
+            state.movies[newIndex] = temp;
+            renderMoviesTable();
             autoSaveLocal();
         },
 

@@ -354,18 +354,20 @@ body {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    overflow: hidden;
+    overflow-x: auto;
 }
 
 .data-table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
+    table-layout: fixed;
+    min-width: 850px;
 }
 
 .data-table th {
     background: rgba(255, 255, 255, 0.03);
-    padding: 14px 18px;
+    padding: 14px 14px;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -375,9 +377,12 @@ body {
 }
 
 .data-table td {
-    padding: 16px 18px;
+    padding: 14px 14px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .data-table tr:hover td {
