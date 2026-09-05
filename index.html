@@ -6,243 +6,237 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PID VFX</title>
-    <!-- favicon -->
+    <meta name="description" content="PID VFX is a premier 3D, Animation and Visual Effects post-production studio based in Ho Chi Minh City, Vietnam.">
+
+    <!-- Favicon -->
     <link rel="shortcut icon" href="images/logo-drak.ico" />
 
-    <!-- css -->
-    <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-    <link href="css/materialdesignicons.min.css" rel="stylesheet" type="text/css" />
-    <link href="css/style.min.css" rel="stylesheet" type="text/css" />
-    <link href="css/reponsive.css" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" type="text/css" href="css/slick.css" />
-    <link rel="stylesheet" type="text/css" href="css/slick-theme.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit & Inter for high-end studio aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <!-- Spideration-inspired Studio Stylesheet -->
+    <link href="css/spideration-layout.css" rel="stylesheet" type="text/css" />
 </head>
 
-<body data-spy="scroll" data-target="#navbar" data-offset="20">
-    <!-- Loader -->
-    <div id="preloader">
-        <div id="status">
-            <div class="spinner">
-                <!-- <div class="bounce1"></div>
-                <div class="bounce2"></div>
-                <div class="bounce3"></div> -->
-                <div>
-                    <img src="images/logo-drak.png" alt="" class="logo-dark size-logo" height="40" />
-                </div>
+<body>
+    <!-- Preloader -->
+    <div id="preloader" style="position: fixed; inset: 0; background: #070708; z-index: 99999; display: flex; align-items: center; justify-content: center; transition: opacity 0.4s ease;">
+        <img src="images/logo-white.png" alt="PID VFX Logo" style="height: 44px; width: auto; opacity: 0.9;" />
+    </div>
 
+    <!-- 1. Header / Navigation (Spideration Minimalist Style) -->
+    <header class="studio-navbar" id="studioNavbar">
+        <div class="nav-container">
+            <a href="#home" class="brand-group">
+                <img src="images/logo-white.png" alt="PID VFX" class="brand-logo" />
+                <!-- <span class="brand-tagline">Visual Effects & 3D Post Production</span> -->
+            </a>
+
+            <!-- Desktop Menu -->
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="#home" class="active">HOME</a></li>
+                <li><a href="#projects">PROJECT</a></li>
+                <li><a href="#about">ABOUT US</a></li>
+                <li><a href="#contact">CONTACT</a></li>
+            </ul>
+
+            <!-- Mobile Toggle -->
+            <button class="mobile-toggle-btn" id="mobileToggle" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 2. Hero Section (Fullscreen Showreel Video + Centered Typography) -->
+    <section class="hero-showreel" id="home">
+        <div class="hero-video-container">
+            <video loop muted autoplay playsinline poster="imgThumb/showreel_collection2.jpg">
+                <source src="Timelapse/video1.webm" type="video/webm">
+                <source src="Timelapse/video1.mp4" type="video/mp4">
+            </video>
+        </div>
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <!-- <span class="hero-badge">3D & VFX Studio</span> -->
+            <h1 class="hero-title">PID VFX</h1>
+            <p class="hero-subtitle">The Art of Visual Effects, 3D Animation & Cinematic Post-Production.</p>
+            <a href="#projects" class="hero-cta">
+                EXPLORE WORK <i class="fas fa-arrow-down" style="font-size: 11px;"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 3. Our Work Section (Spideration 3-Column Portfolio Grid) -->
+    <section class="studio-section" id="projects">
+        <div class="section-header-center">
+            <h2 class="section-title">Our Work</h2>
+            <!-- <p class="section-desc">Explore our highlighted commercial TVCs, game cinematics, 3D character rigs, and visual effects reels.</p> -->
+        </div>
+
+        <!-- Rendered dynamically by script/controller.js -->
+        <div class="portfolio-grid" id="portfolioGrid"></div>
+    </section>
+
+    <!-- 4. About Us Section (Studio Bio, 4 Service Pillars & Partners Showcase) -->
+    <section class="studio-section" id="about" style="border-top: 1px solid var(--border-color);">
+        <div class="section-header-center">
+            <h2 class="section-title">About Us</h2>
+            <p class="section-desc">Crafting high-end computer graphics and visual storytelling from concept to final frame.</p>
+        </div>
+
+        <div class="about-intro-box">
+            <p class="about-highlight-text">
+                PID VFX is a boutique 3D & Visual Effects Post-Production House based in Ho Chi Minh City, Vietnam.
+            </p>
+            <p class="about-subtext">
+                With a passionate team of specialized artists, technical directors, and animators, we partner with top agencies, directors, and production houses worldwide to deliver striking visual effects, complex character rigging, and photo-real CGI across commercials, feature films, and video games.
+            </p>
+        </div>
+
+        <!-- 4 Core Service Cards -->
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-cubes"></i>
+                </div>
+                <h3 class="service-title">3D Animation & Rigging</h3>
+                <p class="service-desc">Sophisticated character setup, expressive facial rigging, dynamic simulation, and stylized keyframe animation.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-magic"></i>
+                </div>
+                <h3 class="service-title">VFX & Compositing</h3>
+                <p class="service-desc">Seamless CGI integration, green screen keying, rotoscoping, clean plate reconstruction, and particle simulations.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-film"></i>
+                </div>
+                <h3 class="service-title">Commercials & TVC</h3>
+                <p class="service-desc">End-to-end post-production for television and digital commercials, high-impact product visualization and motion design.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h3 class="service-title">Pipeline & Training</h3>
+                <p class="service-desc">Custom production pipeline development, technical mentoring, and specialized rigging masterclasses.</p>
+            </div>
+        </div>
+
+        <!-- Partners Showcase (Spideration Style) -->
+        <div class="partners-wrapper">
+            <div class="partners-bar-header">Trusted By Leading Brands & Productions</div>
+            <div class="partners-grid">
+                <div class="partner-item"><span class="partner-name">Tiger Beer</span></div>
+                <div class="partner-item"><span class="partner-name">WAVVE TV</span></div>
+                <div class="partner-item"><span class="partner-name">Riot Games</span></div>
+                <div class="partner-item"><span class="partner-name">Number 1</span></div>
+                <div class="partner-item"><span class="partner-name">VNG Games</span></div>
+                <div class="partner-item"><span class="partner-name">Hanwha</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Contact Section (Spideration Clean Contact Layout & Map Embed) -->
+    <section class="studio-section" id="contact" style="border-top: 1px solid var(--border-color);">
+        <div class="section-header-center">
+            <h2 class="section-title">Contact</h2>
+            <p class="section-desc">Have a project in mind? Let's connect and bring your vision to life.</p>
+        </div>
+
+        <div class="contact-section-inner">
+            <div class="contact-address">
+                <i class="fas fa-map-marker-alt" style="color: var(--accent-red); margin-right: 8px;"></i>
+                Ho Chi Minh City, Vietnam
+            </div>
+
+            <div class="contact-meta-list">
+                <div class="contact-meta-item">
+                    <span class="meta-label">MAIL</span>
+                    <a href="mailto:pidvfx@gmail.com">pidvfx@gmail.com</a>
+                </div>
+                <div class="contact-meta-item">
+                    <span class="meta-label">PORTFOLIO</span>
+                    <a href="https://www.youtube.com/playlist?list=PLViCAf6bqCZMjjjBc0-OQK4p8hCUIWAQT" target="_blank" rel="noopener">YouTube Showreel Playlist</a>
+                </div>
+            </div>
+
+            <!-- Social Channels -->
+            <div class="social-channels">
+                <a href="https://www.facebook.com/pidvfx/" target="_blank" rel="noopener" class="social-circle-btn" title="Facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="https://www.linkedin.com/in/duydaopidvfx/" target="_blank" rel="noopener" class="social-circle-btn" title="LinkedIn">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
+                <a href="https://www.youtube.com/playlist?list=PLViCAf6bqCZMjjjBc0-OQK4p8hCUIWAQT" target="_blank" rel="noopener" class="social-circle-btn" title="YouTube">
+                    <i class="fab fa-youtube"></i>
+                </a>
+                <a href="mailto:pidvfx@gmail.com" class="social-circle-btn" title="Email Us">
+                    <i class="fas fa-envelope"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Google Maps Embed (Ho Chi Minh City) -->
+        <div class="map-embed-wrapper">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d125419.06821217036!2d106.62966385!3d10.776889!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317529292e42c671%3A0x9c42502664c18f3a!2sHo%20Chi%20Minh%20City%2C%20Vietnam!5e0!3m2!1sen!2s!4v1709600000000!5m2!1sen!2s" 
+                title="PID VFX Location Map"
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        </div>
+    </section>
+
+    <!-- 6. Footer (Minimalist & Clean) -->
+    <footer class="studio-footer">
+        <div class="footer-container">
+            <p class="footer-copy">© 2026 PID VFX Studio. All rights reserved.</p>
+            <div class="footer-back-to-top" id="backToTopBtn">
+                Back to top <i class="fas fa-arrow-up"></i>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 7. Upgraded Video Lightbox Modal (Fullscreen Player + Prev / Next Controls) -->
+    <div class="video-lightbox" id="videoLightbox">
+        <button class="lightbox-close-btn" id="lightboxClose" title="Close (Esc)" aria-label="Close modal">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <button class="lightbox-arrow lightbox-prev" id="lightboxPrev" title="Previous Video (←)" aria-label="Previous video">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <button class="lightbox-arrow lightbox-next" id="lightboxNext" title="Next Video (→)" aria-label="Next video">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <div class="lightbox-content-box">
+            <div class="lightbox-header">
+                <h3 class="lightbox-title" id="lightboxTitle">Project Title</h3>
+                <span class="lightbox-counter" id="lightboxCounter">01 / 12</span>
+            </div>
+            <div class="lightbox-player-wrapper">
+                <iframe id="lightboxIframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
         </div>
     </div>
-    <!--Navbar Start-->
-    <nav class="navbar navbar-expand-lg  fixed-top" id="navbar">
-        <div class="container">
-            <a class="navbar-brand logo p-0" href="#">
-                <img src="images/logo-drak.png" alt="" class="logo-dark size-logo" height="40" />
-                <img src="images/logo-white.png" alt="" class="logo-light size-logo" height="40" />
-            </a>
-            <button id="btn-nav" class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false"
-                aria-label="Toggle navigation">
-                <i class="" data-feather="menu"></i>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarCollapse">
-                <ul class="navbar-nav ms-auto navbar-center social-menu" id="navbar-navlist">
-                    <!-- <li class="nav-item d-flex justify-content-around">
-                        <a href="https://www.facebook.com/pidvfx/" target="_blank" class="nav-link" title="Facebook">
-                            Zalo
-                        </a>
-                    </li> -->
-                    <li class="d-flex justify-content-end">
-                        <a href="https://www.facebook.com/pidvfx/" target="_blank" title="Facebook">
-                            <i class="fab fa-facebook"></i>
-                        </a>
-                        <a href="https://www.linkedin.com/in/duydaopidvfx/" target="_blank" title="Linkein">
-                            <i class="fab fa-linkedin"></i>
-                        </a>
-                        <a href="https://www.youtube.com/playlist?list=PLViCAf6bqCZMjjjBc0-OQK4p8hCUIWAQT"
-                            target="_blank" title="Youtube"><i class="fab fa-youtube"></i></a>
-                        <a href="#" target="#" id="zalo" title="Zalo"><i class="fa-zalo"></i></a>
-                        <a href="mailto:pidvfx@gmail.com" title="email">
-                            <i class="fa fa-envelope"></i>
-                        </a>
-                        <!-- <a href="https://linkedin.com/" target="_blank"><i class="fa fa-zalo animated infinite tada"></a> -->
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
 
-    <!-- Navbar End -->
-
-    <!-- Hero Start -->
-    <section class="hero-8 bg-center position-relative" id="home">
-        <div class="container">
-            <div class="bg-overlay bg-dark">
-                <div class="coverVideo ">
-                    <video class="contentVideo background-fit" loop muted autoplay poster="">
-                        <source src="././Timelapse/video1.webm" type="video/webm">
-                        <!-- <source src="././Timelapse/video1.mp4" type="video/mp4"> -->
-                    </video>
-                </div>
-            </div>
-            <div class="row row-slider p-2 margin">
-                <div id="wrap" style="z-index: 2;">
-                    <ul id="thumbnail_slider">
-                    </ul>
-                </div>
-            </div>
-
-            <div id="popup" class="popup-overlay" style="display: none; opacity: 1;">
-                <div class="popup-wrapper">
-                    <div class="popup">
-                    </div>
-                </div>
-            </div>
-            <!-- <div id="video-column">
-
-            </div> -->
-
-            <div id="video-column1">
-                <div class="d-flex justify-content-around row">
-                    <div data-aos="fade-left" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe src="https://www.youtube.com/embed/YvPtT6NkD9s?si=yrnKrQE_Ri0ao8YA" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
-                            src='./imgThumb/showreel_collection2.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                    <div data-aos="flip-right" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe class= "responsive-iframe"  src="https://www.youtube.com/embed/iAz5VOqRfNw" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='imgThumb/tuyetung.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-around row">
-                    <div data-aos="fade-left" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe  src="https://www.youtube.com/embed/sYlwC4OHymU" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='./imgThumb/mq1.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                    <div data-aos="fade-right" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe 
-                        class= "responsive-iframe"  
-                        src="https://www.youtube.com/embed/ncmK-LsrRJY" 
-                        title="YouTube video player" frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                        </iframe>' src='imgThumb/WAVVE.PNG' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-around row">
-                    <div data-aos="fade-up" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe class= "responsive-iframe"  src="https://www.youtube.com/embed/_8-XPTglbUM" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='imgThumb/tiger.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                    <div data-aos="fade-down" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe class= "responsive-iframe"  src="https://www.youtube.com/embed/EsLCWt0A8ww" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='imgThumb/Huyen-thoai-RUNETERRA.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-around row">
-                    <div data-aos="flip-left" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe class= "responsive-iframe"  src="https://www.youtube.com/embed/qQi_zn_zOJE" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='imgThumb/number1.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                    <div data-aos="flip-right" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe class= "responsive-iframe"  src="https://www.youtube.com/embed/iAz5VOqRfNw" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='imgThumb/tuyetung.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-around row">
-                    <div data-aos="flip-up" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe class= "responsive-iframe"  src="https://www.youtube.com/embed/YGcgghFRpoI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='imgThumb/tvc-kr.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                    <div data-aos="flip-down" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe class= "responsive-iframe"  src="https://www.youtube.com/embed/4iM9tVGSyrU" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='imgThumb/showreel.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-around row">
-                    <div data-aos="zoom-in" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe class= "responsive-iframe"  src="https://www.youtube.com/embed/sK81mj_tFLs" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='imgThumb/Riggingtraining.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                    <div data-aos="zoom-in-up" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe class= "responsive-iframe"  src="https://www.youtube.com/embed/ZZntlpXbLvc" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='imgThumb/animationtraining.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-around row">
-                    <div data-aos="zoom-out-up" class="col-6 col-md-6  p-2 z-2 ">
-                        <img alt='<iframe  src="https://www.youtube.com/embed/cUQW2Kl6DrY" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-                            src='imgThumb/showreel2018.jpg' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                    <div data-aos="zoom-in-left" class="col-6 col-md-6 p-2 z-2 ">
-                        <img alt='<iframe 
-                        class= "responsive-iframe"  
-                        src="https://www.youtube.com/embed/ncmK-LsrRJY" 
-                        title="YouTube video player" frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                        </iframe>' src='imgThumb/WAVVE.PNG' class="w-100 border-5">
-                        <div class="play-button"></div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-    </section>
-    <footer class="custom-footer" id="footer">
-        <div class="container d-flex justify-content-between algin-center" style="height:100%;
-        align-items: center;">
-            <!-- <p class="m-0 GoogleSans-Bold">© DESIGN BY PID VFX</p> -->
-            <!-- <i class="fa fa-envelope"> -->
-                <p class="m-0 GoogleSans-Bold">
-                    <a href="mailto:pidvfx@gmail.com" style = "color: #fff;">Email: pidvfx@gmail.com</a>
-                </p>
-        </div>
-    </footer>
-    <!-- javascript -->
-
-    <script src="script/bootstrap.bundle.min.js"></script>
-    <script src="script/smooth-scroll.polyfills.min.js"></script>
-    <script src="https://unpkg.com/feather-icons"></script>
-    <!--Particles JS-->
-    <script src="script/particles.js"></script>
-    <script src="script/particles.app.js"></script>
-    <!-- App Js -->
-    <script src="script/app.js"></script>
-    <script type="text/javascript" src="script/jquery-1.11.0.min.js"></script>
-
-    <script type="text/javascript" src="script/slick.min.js"></script>
-
+    <!-- Scripts -->
     <script src="script/controller.js"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        AOS.init();
-    </script>
-
-
-
-
-
-
 </body>
 
 </html>
