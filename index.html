@@ -61,6 +61,7 @@
             </video>
         </div>
         <div class="hero-overlay"></div>
+        <div id="particles-js" class="hero-particles"></div>
 
         <div class="hero-content">
             <!-- <span class="hero-badge">3D & VFX Studio</span> -->
@@ -99,38 +100,24 @@
             </p>
         </div>
 
-        <!-- 4 Core Service Cards -->
-        <div class="services-grid">
-            <div class="service-card">
-                <div class="service-icon">
-                    <i class="fas fa-cubes"></i>
+        <!-- Featured Movie Projects Poster Slider -->
+        <div class="movie-slider-section">
+            <div class="movie-slider-header">
+                <h3 class="movie-slider-title">Featured Films & Series</h3>
+                <div class="movie-slider-nav">
+                    <button class="slider-arrow-btn" id="movieSliderPrev" title="Previous" aria-label="Previous Movies">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="slider-arrow-btn" id="movieSliderNext" title="Next" aria-label="Next Movies">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
                 </div>
-                <h3 class="service-title">3D Animation & Rigging</h3>
-                <p class="service-desc">Sophisticated character setup, expressive facial rigging, dynamic simulation, and stylized keyframe animation.</p>
             </div>
 
-            <div class="service-card">
-                <div class="service-icon">
-                    <i class="fas fa-magic"></i>
+            <div class="movie-carousel-wrapper" id="movieCarouselWrapper">
+                <div class="movie-carousel-track" id="movieCarouselTrack">
+                    <!-- Movie cards loaded dynamically by script/controller.js -->
                 </div>
-                <h3 class="service-title">VFX & Compositing</h3>
-                <p class="service-desc">Seamless CGI integration, green screen keying, rotoscoping, clean plate reconstruction, and particle simulations.</p>
-            </div>
-
-            <div class="service-card">
-                <div class="service-icon">
-                    <i class="fas fa-film"></i>
-                </div>
-                <h3 class="service-title">Commercials & TVC</h3>
-                <p class="service-desc">End-to-end post-production for television and digital commercials, high-impact product visualization and motion design.</p>
-            </div>
-
-            <div class="service-card">
-                <div class="service-icon">
-                    <i class="fas fa-graduation-cap"></i>
-                </div>
-                <h3 class="service-title">Pipeline & Training</h3>
-                <p class="service-desc">Custom production pipeline development, technical mentoring, and specialized rigging masterclasses.</p>
             </div>
         </div>
 
@@ -168,7 +155,7 @@
                 </div>
                 <div class="contact-meta-item">
                     <span class="meta-label">PORTFOLIO</span>
-                    <a href="https://www.youtube.com/playlist?list=PLViCAf6bqCZMjjjBc0-OQK4p8hCUIWAQT" target="_blank" rel="noopener">YouTube Showreel Playlist</a>
+                    <a href="https://www.youtube.com/@pidvfx" target="_blank" rel="noopener">YouTube Showreel Playlist</a>
                 </div>
             </div>
 
@@ -177,10 +164,10 @@
                 <a href="https://www.facebook.com/pidvfx/" target="_blank" rel="noopener" class="social-circle-btn" title="Facebook">
                     <i class="fab fa-facebook-f"></i>
                 </a>
-                <a href="https://www.linkedin.com/in/duydaopidvfx/" target="_blank" rel="noopener" class="social-circle-btn" title="LinkedIn">
+                <!-- <a href="https://www.linkedin.com/in/duydaopidvfx/" target="_blank" rel="noopener" class="social-circle-btn" title="LinkedIn">
                     <i class="fab fa-linkedin-in"></i>
-                </a>
-                <a href="https://www.youtube.com/playlist?list=PLViCAf6bqCZMjjjBc0-OQK4p8hCUIWAQT" target="_blank" rel="noopener" class="social-circle-btn" title="YouTube">
+                </a> -->
+                <a href="https://www.youtube.com/@pidvfx" target="_blank" rel="noopener" class="social-circle-btn" title="YouTube">
                     <i class="fab fa-youtube"></i>
                 </a>
                 <a href="mailto:pidvfx@gmail.com" class="social-circle-btn" title="Email Us">
@@ -236,6 +223,8 @@
     </div>
 
     <!-- Scripts -->
+    <script src="script/particles.js"></script>
+    <script src="script/particles.app.js"></script>
     <script src="script/controller.js"></script>
 </body>
 

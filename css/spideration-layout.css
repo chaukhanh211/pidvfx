@@ -222,12 +222,41 @@ a:hover {
     );
 }
 
+/* Particles Canvas Layer */
+.hero-particles,
+#particles-js {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+}
+
+.hero-particles canvas,
+#particles-js canvas,
+#home canvas.particles-js-canvas-el {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 3;
+    pointer-events: auto;
+}
+
 .hero-content {
     position: relative;
-    z-index: 3;
+    z-index: 4;
     text-align: center;
     max-width: 900px;
     padding: 0 20px;
+    pointer-events: none;
+}
+
+.hero-content a,
+.hero-content button {
+    pointer-events: auto;
 }
 
 .hero-badge {
@@ -497,6 +526,159 @@ a:hover {
     grid-template-columns: repeat(4, 1fr);
     gap: 24px;
     margin-bottom: 90px;
+}
+
+/* ==========================================================================
+   FEATURED MOVIES POSTER SLIDER
+   ========================================================================== */
+.movie-slider-section {
+    margin-bottom: 80px;
+    position: relative;
+}
+
+.movie-slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding: 0 4px;
+}
+
+.movie-slider-title {
+    font-size: clamp(18px, 2.2vw, 24px);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.movie-slider-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 20px;
+    background: var(--accent-red);
+    border-radius: 2px;
+}
+
+.movie-slider-nav {
+    display: flex;
+    gap: 12px;
+}
+
+.slider-arrow-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.slider-arrow-btn:hover {
+    background: var(--accent-red);
+    border-color: var(--accent-red);
+    color: #fff;
+    transform: scale(1.08);
+}
+
+.movie-carousel-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+    padding: 10px 4px 20px;
+    cursor: grab;
+}
+
+.movie-carousel-wrapper::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+}
+
+.movie-carousel-wrapper:active {
+    cursor: grabbing;
+}
+
+.movie-carousel-track {
+    display: flex;
+    gap: 22px;
+    width: max-content;
+    align-items: stretch;
+}
+
+.movie-poster-card {
+    width: 210px;
+    flex-shrink: 0;
+    background: var(--bg-card);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    transition: var(--transition-smooth);
+    display: flex;
+    flex-direction: column;
+}
+
+.movie-poster-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+}
+
+.movie-poster-img-wrap {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: #000;
+    position: relative;
+}
+
+.movie-poster-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+}
+
+.movie-poster-card:hover .movie-poster-img-wrap img {
+    transform: scale(1.06);
+}
+
+.movie-poster-info {
+    padding: 14px 14px;
+    background: var(--bg-card);
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+}
+
+.movie-poster-name {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 700;
+    color: #e5e7eb;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.02em;
+    width: 100%;
+    transition: color 0.3s ease;
+}
+
+.movie-poster-card:hover .movie-poster-name {
+    color: #ffffff;
 }
 
 .service-card {

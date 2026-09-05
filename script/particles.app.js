@@ -9,9 +9,9 @@ particlesJS.load('particles-js', 'particles.json', function() {
 });
 */
 
-/* Otherwise just put the config content (json): */
-
-particlesJS('home',
+var particleTarget = document.getElementById('particles-js') ? 'particles-js' : 'home';
+if (document.getElementById(particleTarget)) {
+particlesJS(particleTarget,
   
   {
     "particles": {
@@ -131,3 +131,4 @@ particlesJS('home',
   }
 
 );
+}

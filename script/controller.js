@@ -7,7 +7,7 @@
     'use strict';
 
     // Video Project Database
-    const projectsData = [
+    let projectsData = [
         {
             id: 1,
             name: "Showreel 2023 - 2024",
@@ -321,8 +321,280 @@
     }
 
     // Initialize
+
+    // Movie Posters Database
+    let moviesData = [
+        {
+                "name": "All of Us Are Dead (Ngôi Trường Xác Sống)",
+                "image": "imgThumb/movies/ngoi truong zombie.jpeg"
+        },
+        {
+                "name": "Along with the Gods (Thử Thách Thần Chết)",
+                "image": "imgThumb/movies/thu thach than chet.jpg"
+        },
+        {
+                "name": "Bọ Ngựa",
+                "image": "imgThumb/movies/bo ngua.jpg"
+        },
+        {
+                "name": "Dạ Chiêu Hỗn Chiến",
+                "image": "imgThumb/movies/da chieu hon chien.jpg"
+        },
+        {
+                "name": "Exit (Lối Thoát Trên Không)",
+                "image": "imgThumb/movies/exit.jpg"
+        },
+        {
+                "name": "Gyeongseong Creature",
+                "image": "imgThumb/movies/gyeong seong.jpg"
+        },
+        {
+                "name": "Hellbound (Bản Án Từ Địa Ngục)",
+                "image": "imgThumb/movies/hellbound.jpg"
+        },
+        {
+                "name": "Hẹn Em Ngày Nhật Thực",
+                "image": "imgThumb/movies/hen em ngay ngay nhat thuc.jpg"
+        },
+        {
+                "name": "Hộ Linh Tráng Sĩ",
+                "image": "imgThumb/movies/ho linh trang si.jpg"
+        },
+        {
+                "name": "Ip Man 3 (Diệp Vấn 3)",
+                "image": "imgThumb/movies/IP MAN3.jpg"
+        },
+        {
+                "name": "Kingdom Season 2",
+                "image": "imgThumb/movies/kingdom 2.jpg"
+        },
+        {
+                "name": "Lôi Báo",
+                "image": "imgThumb/movies/loi bao1.jpg"
+        },
+        {
+                "name": "Maika - Cô Bé Đến Từ Hành Tinh Khác",
+                "image": "imgThumb/movies/maika.jpg"
+        },
+        {
+                "name": "Mỹ Nhân Ngư (Stephen Chow)",
+                "image": "imgThumb/movies/My Nhan Ngu.jpg"
+        },
+        {
+                "name": "Nhà Bà Tôi Một Phòng",
+                "image": "imgThumb/movies/nha ba toi 1 phong.jpg"
+        },
+        {
+                "name": "Núi Tế Vong",
+                "image": "imgThumb/movies/nui te vong.jpg"
+        },
+        {
+                "name": "Parasite (Ký Sinh Trùng)",
+                "image": "imgThumb/movies/ki sinh trung.jpg"
+        },
+        {
+                "name": "Peninsula (Busan 2)",
+                "image": "imgThumb/movies/busan3.jpg"
+        },
+        {
+                "name": "Quỷ Nhập Tràng 2",
+                "image": "imgThumb/movies/quy nhap trang 2.jpg"
+        },
+        {
+                "name": "Squid Game (Trò Chơi Con Mực)",
+                "image": "imgThumb/movies/squid game.jpg"
+        },
+        {
+                "name": "Thanh Sói",
+                "image": "imgThumb/movies/thanh sat.jpg"
+        },
+        {
+                "name": "The Admiral: Roaring Currents",
+                "image": "imgThumb/movies/admiral.jpg"
+        },
+        {
+                "name": "The Penthouse: War in Life",
+                "image": "imgThumb/movies/penhouse.jpg"
+        },
+        {
+                "name": "Thượng Ẩn",
+                "image": "imgThumb/movies/an thuong ai men.jpg"
+        },
+        {
+                "name": "Tim Xc",
+                "image": "imgThumb/movies/tim xc.jpg"
+        },
+        {
+                "name": "Train to Busan",
+                "image": "imgThumb/movies/busan.jpg"
+        },
+        {
+                "name": "Trùm Sò",
+                "image": "imgThumb/movies/trum so.jpg"
+        },
+        {
+                "name": "Trùm Sò 2",
+                "image": "imgThumb/movies/trum so 2.jpg"
+        },
+        {
+                "name": "Trạng Tí Phiêu Lưu Ký",
+                "image": "imgThumb/movies/trang ty.jpg"
+        },
+        {
+                "name": "Xạ Điêu Anh Hùng Truyện 2023",
+                "image": "imgThumb/movies/xa dieu 2023.jpg"
+        },
+        {
+                "name": "Ám Thuật Sinh Hồn",
+                "image": "imgThumb/movies/atsh.jpg"
+        },
+        {
+                "name": "Đàm Phán",
+                "image": "imgThumb/movies/dam phan.jpg"
+        },
+        {
+                "name": "Đại Chiến Thành Ansi",
+                "image": "imgThumb/movies/dai chien_Ansi_poster.jpg"
+        },
+        {
+                "name": "Địch Nhân Kiệt",
+                "image": "imgThumb/movies/dich nhan kiet.jpg"
+        },
+        {
+                "name": "Ốc Mượn Hồn",
+                "image": "imgThumb/movies/oc muon hon.jpg"
+        }
+];
+
+    // Render Featured Movies Poster Slider
+    function renderMovieSlider() {
+        const track = document.getElementById('movieCarouselTrack');
+        if (!track) return;
+
+        const html = moviesData.map(movie => {
+            return `
+                <div class="movie-poster-card">
+                    <div class="movie-poster-img-wrap">
+                        <img src="${movie.image}" alt="${movie.name}" loading="lazy" />
+                    </div>
+                    <div class="movie-poster-info">
+                        <h4 class="movie-poster-name" title="${movie.name}">${movie.name}</h4>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        track.innerHTML = html;
+        bindMovieSliderControls();
+    }
+
+    function bindMovieSliderControls() {
+        const wrapper = document.getElementById('movieCarouselWrapper');
+        const prevBtn = document.getElementById('movieSliderPrev');
+        const nextBtn = document.getElementById('movieSliderNext');
+        if (!wrapper) return;
+
+        const scrollStep = 460;
+
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                wrapper.scrollBy({ left: scrollStep, behavior: 'smooth' });
+            });
+        }
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => {
+                wrapper.scrollBy({ left: -scrollStep, behavior: 'smooth' });
+            });
+        }
+
+        // Mouse Drag to Scroll
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        wrapper.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - wrapper.offsetLeft;
+            scrollLeft = wrapper.scrollLeft;
+        });
+        wrapper.addEventListener('mouseleave', () => {
+            isDown = false;
+        });
+        wrapper.addEventListener('mouseup', () => {
+            isDown = false;
+        });
+        wrapper.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - wrapper.offsetLeft;
+            const walk = (x - startX) * 1.5;
+            wrapper.scrollLeft = scrollLeft - walk;
+        });
+    }
+
+
+    // =========================================================================
+    // DYNAMIC DATA SYNC (LOCAL STORAGE, BUNDLED JSON & GOOGLE DRIVE WEBHOOK)
+    // =========================================================================
+    const STORAGE_KEY = "pidvfx_site_data";
+
+    async function syncDynamicData() {
+        // 1. Check local storage cache
+        try {
+            const cached = localStorage.getItem(STORAGE_KEY);
+            if (cached) {
+                applyData(JSON.parse(cached));
+            }
+        } catch (e) {}
+
+        // 2. Fetch data/site_data.json
+        try {
+            const resp = await fetch('data/site_data.json');
+            if (resp.ok) {
+                const data = await resp.json();
+                applyData(data);
+            }
+        } catch (e) {}
+
+        // 3. If Google Drive Webhook configured, pull real-time data
+        try {
+            const cached = localStorage.getItem(STORAGE_KEY);
+            const webhookUrl = cached && JSON.parse(cached).settings && JSON.parse(cached).settings.googleDriveWebhookUrl;
+            if (webhookUrl) {
+                const gResp = await fetch(webhookUrl);
+                if (gResp.ok) {
+                    const gData = await gResp.json();
+                    if (gData && (gData.projects || gData.movies)) {
+                        applyData(gData);
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(gData));
+                    }
+                }
+            }
+        } catch (e) {
+            console.log("Drive webhook sync skipped, using local data", e);
+        }
+    }
+
+    function applyData(data) {
+        if (!data) return;
+        let changed = false;
+        if (Array.isArray(data.projects) && data.projects.length > 0) {
+            projectsData = data.projects.filter(p => p.active !== false);
+            renderPortfolio();
+            changed = true;
+        }
+        if (Array.isArray(data.movies) && data.movies.length > 0) {
+            moviesData = data.movies.filter(m => m.active !== false);
+            renderMovieSlider();
+            changed = true;
+        }
+    }
+
     function init() {
         renderPortfolio();
+        renderMovieSlider();
+        syncDynamicData();
         bindEvents();
         handleNavbarScroll();
         handleScrollSpy();

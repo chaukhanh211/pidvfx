@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PID VFX - Studio Admin CMS</title>
+    <link rel="shortcut icon" href="images/logo-drak.ico" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <!-- Admin Stylesheet -->
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+    <!-- 1. LOGIN SCREEN -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <img src="images/logo-white.png" alt="PID VFX" class="login-logo">
+            <h2 class="login-title">Studio CMS</h2>
+            <p class="login-sub">Đăng nhập hệ thống quản trị website PID VFX</p>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label class="input-label" for="adminPassword">Mật khẩu quản trị</label>
+                    <input type="password" id="adminPassword" class="form-control" placeholder="Nhập mật khẩu..." required autofocus>
+                </div>
+                <button type="submit" class="btn-primary">Đăng Nhập <i class="fas fa-arrow-right"></i></button>
+                <div class="login-error" id="loginError">Mật khẩu không chính xác! Vui lòng thử lại.</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. ADMIN HEADER -->
+    <header class="admin-header">
+        <div class="header-inner">
+            <div class="header-brand">
+                <img src="images/logo-white.png" alt="PID VFX">
+                <span class="badge-cms">CMS DASHBOARD</span>
+            </div>
+
+            <div class="header-actions">
+                <div class="sync-status" id="syncStatus">
+                    <span class="sync-dot" id="syncDot"></span>
+                    <span id="syncText">Local Data Mode</span>
+                </div>
+
+                <a href="index.html" target="_blank" class="btn-header" title="Xem trước trang chủ">
+                    <i class="fas fa-external-link-alt"></i> Xem Trang Chủ
+                </a>
+
+                <button class="btn-header btn-save-cloud" id="btnSaveAll" title="Lưu và đồng bộ dữ liệu">
+                    <i class="fas fa-cloud-upload-alt"></i> Lưu Dữ Liệu
+                </button>
+
+                <button class="btn-header" id="btnLogout" title="Đăng xuất">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 3. TABS NAVIGATION -->
+    <nav class="admin-tabs">
+        <div class="tabs-container">
+            <button class="tab-btn active" data-tab="tabProjects">
+                <i class="fas fa-video"></i> Video Dự Án (Our Work)
+            </button>
+            <button class="tab-btn" data-tab="tabMovies">
+                <i class="fas fa-film"></i> Poster Phim & Series
+            </button>
+            <button class="tab-btn" data-tab="tabSettings">
+                <i class="fab fa-google-drive"></i> Google Drive & Cài Đặt
+            </button>
+        </div>
+    </nav>
+
+    <!-- 4. MAIN WORKSPACE -->
+    <main class="admin-main">
+        <!-- TAB 1: VIDEO PROJECTS -->
+        <section class="tab-pane active" id="tabProjects">
+            <div class="section-toolbar">
+                <h3 class="toolbar-title">Danh sách Video Projects (<span id="projectCount">0</span>)</h3>
+                <div class="toolbar-actions">
+                    <button class="btn-add" id="btnOpenAddProject">
+                        <i class="fas fa-plus"></i> Thêm Video Mới
+                    </button>
+                </div>
+            </div>
+
+            <div class="data-table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">Thứ Tự</th>
+                            <th style="width: 110px;">Thumbnail</th>
+                            <th>Tên Dự Án / Thể Loại</th>
+                            <th>Link YouTube</th>
+                            <th style="width: 100px;">Trạng Thái</th>
+                            <th style="width: 140px; text-align: right;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="projectsTableBody">
+                        <!-- Populated by admin.js -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 2: FEATURED MOVIES POSTER SLIDER -->
+        <section class="tab-pane" id="tabMovies">
+            <div class="section-toolbar">
+                <h3 class="toolbar-title">Danh sách Poster Phim (<span id="movieCount">0</span>)</h3>
+                <div class="toolbar-actions">
+                    <button class="btn-add" id="btnOpenAddMovie">
+                        <i class="fas fa-plus"></i> Thêm Poster Mới
+                    </button>
+                </div>
+            </div>
+
+            <div class="data-table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th style="width: 70px;">Poster</th>
+                            <th>Tên Phim / Series</th>
+                            <th>Đường Dẫn Ảnh</th>
+                            <th style="width: 100px;">Trạng Thái</th>
+                            <th style="width: 110px; text-align: right;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="moviesTableBody">
+                        <!-- Populated by admin.js -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 3: GOOGLE DRIVE & SETTINGS -->
+        <section class="tab-pane" id="tabSettings">
+            <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px;">
+                
+                <!-- Google Drive Webhook Setup -->
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 28px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <i class="fab fa-google-drive" style="font-size: 26px; color: #34a853;"></i>
+                        <h4 style="font-size: 18px; margin: 0;">Đồng Bộ Google Drive (Real-Time Webhook)</h4>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 13px; line-height: 1.6;">
+                        Khi kết nối Webhook, mọi thay đổi bạn lưu tại đây sẽ được tự động ghi vào file <code>pidvfx_data.json</code> nằm ngay trong Google Drive của bạn. Khách truy cập website chính sẽ lập tức thấy video và ảnh mới nhất.
+                    </p>
+
+                    <div class="input-group">
+                        <label class="input-label" for="gdriveWebhookInput">Google Apps Script Webhook URL</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="url" id="gdriveWebhookInput" class="form-control" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+                            <button class="btn-primary" id="btnTestWebhook" style="width: auto; padding: 0 20px; white-space: nowrap;">
+                                <i class="fas fa-plug"></i> Test Kết Nối
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Setup Guide Box -->
+                    <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 6px; padding: 20px; margin-top: 20px;">
+                        <h5 style="color: #fff; margin-bottom: 10px; font-size: 14px;">Hướng dẫn 3 bước kết nối Google Drive (Hoàn toàn miễn phí):</h5>
+                        <ol style="color: var(--text-secondary); padding-left: 20px; font-size: 13px; line-height: 1.8;">
+                            <li>Mở <a href="https://script.google.com/" target="_blank" style="color: var(--accent-red); font-weight: 600;">Google Apps Script</a> bằng tài khoản Google Drive của bạn.</li>
+                            <li>Tạo dự án mới, copy toàn bộ nội dung trong file <code>google_apps_script.js</code> (đã có sẵn trong project) và dán vào.</li>
+                            <li>Bấm <strong>Triển khai (Deploy) &gt; Tùy chọn triển khai mới (New deployment)</strong> &gt; Chọn loại <strong>Ứng dụng web (Web app)</strong> &gt; Quyền truy cập: <strong>Bất kỳ ai (Anyone)</strong> &gt; Sao chép link dán vào ô bên trên.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Backup & Restore JSON -->
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 28px;">
+                    <h4 style="font-size: 16px; margin-bottom: 16px;"><i class="fas fa-database"></i> Sao Lưu & Phục Hồi Dữ Liệu (Backup)</h4>
+                    <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">
+                        Tải file backup dữ liệu JSON về máy hoặc khôi phục dữ liệu bất cứ lúc nào.
+                    </p>
+                    <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                        <button class="btn-header" id="btnExportJSON" style="background: var(--bg-secondary);">
+                            <i class="fas fa-download"></i> Tải File Backup (JSON)
+                        </button>
+                        <label class="btn-header" style="background: var(--bg-secondary); cursor: pointer;">
+                            <i class="fas fa-upload"></i> Nhập Dữ Liệu Từ File JSON
+                            <input type="file" id="importFileInput" accept=".json" style="display: none;">
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- 5. MODAL: ADD / EDIT VIDEO PROJECT -->
+    <div class="modal-overlay" id="modalProject">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h4 class="modal-title" id="modalProjectTitle">Thêm Video Dự Án</h4>
+                <button class="modal-close-btn" id="btnCloseProjectModal">&times;</button>
+            </div>
+            <form id="projectForm">
+                <div class="modal-body">
+                    <input type="hidden" id="projectEditIndex" value="-1">
+
+                    <div class="input-group">
+                        <label class="input-label" for="projName">Tên Dự Án *</label>
+                        <input type="text" id="projName" class="form-control" placeholder="Ví dụ: Showreel 2024..." required>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label" for="projYoutube">Link YouTube *</label>
+                        <input type="text" id="projYoutube" class="form-control" placeholder="Dán link YouTube (youtu.be hoặc watch?v=)..." required>
+                        <small style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">Hệ thống sẽ tự động chuyển thành Embed URL chuẩn.</small>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label" for="projCategory">Thể Loại</label>
+                        <input type="text" id="projCategory" class="form-control" placeholder="Ví dụ: Commercial / VFX, Showreel, 3D Animation..." value="Commercial / VFX">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label" for="projImage">Ảnh Thumbnail</label>
+                        <input type="text" id="projImage" class="form-control" placeholder="Đường dẫn ảnh (ví dụ: imgThumb/showreel.jpg hoặc link Google Drive/Web)...">
+                        <small style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">Để trống nếu muốn tự động lấy thumbnail từ YouTube.</small>
+                    </div>
+
+                    <div class="input-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0;">
+                        <input type="checkbox" id="projActive" checked style="width: 18px; height: 18px; accent-color: var(--accent-red);">
+                        <label for="projActive" style="font-size: 13px; color: #fff; cursor: pointer;">Hiển thị video này trên trang chủ</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="btnCancelProject">Hủy</button>
+                    <button type="submit" class="btn-primary" style="width: auto; padding: 10px 24px;">Xác Nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. MODAL: ADD / EDIT MOVIE POSTER -->
+    <div class="modal-overlay" id="modalMovie">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h4 class="modal-title" id="modalMovieTitle">Thêm Poster Phim</h4>
+                <button class="modal-close-btn" id="btnCloseMovieModal">&times;</button>
+            </div>
+            <form id="movieForm">
+                <div class="modal-body">
+                    <input type="hidden" id="movieEditIndex" value="-1">
+
+                    <div class="input-group">
+                        <label class="input-label" for="movName">Tên Phim / Series *</label>
+                        <input type="text" id="movName" class="form-control" placeholder="Ví dụ: Parasite (Ký Sinh Trùng)..." required>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label" for="movImage">Đường Dẫn Ảnh Poster *</label>
+                        <input type="text" id="movImage" class="form-control" placeholder="Ví dụ: imgThumb/movies/busan.jpg hoặc link web..." required>
+                    </div>
+
+                    <div class="input-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0;">
+                        <input type="checkbox" id="movActive" checked style="width: 18px; height: 18px; accent-color: var(--accent-red);">
+                        <label for="movActive" style="font-size: 13px; color: #fff; cursor: pointer;">Hiển thị poster này trên slider</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="btnCancelMovie">Hủy</button>
+                    <button type="submit" class="btn-primary" style="width: auto; padding: 10px 24px;">Xác Nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. TOAST NOTIFICATION -->
+    <div class="toast-msg" id="toastMsg">
+        <i class="fas fa-check-circle" style="color: var(--accent-green); font-size: 20px;"></i>
+        <span id="toastText">Dữ liệu đã được lưu thành công!</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="script/admin.js"></script>
+</body>
+
+</html>
