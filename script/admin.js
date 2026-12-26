@@ -10,10 +10,14 @@
     // Người ngoài F12 chỉ thấy chuỗi băm ngẫu nhiên này và không bao giờ biết mật khẩu thực tế
     const DEFAULT_HASH = "ce7e7de0f3a3a7b4d77a72ec467343729a0a8da201f4dbd0993059f7bd42d5fd";
     const STORAGE_KEY = "pidvfx_site_data";
+    const UNSYNCED_KEY = "pidvfx_unsynced_at";
     const AUTH_SESSION_KEY = "pidvfx_admin_authenticated";
 
     // Lưu khóa bí mật trong bộ nhớ RAM tạm thời của phiên làm việc (mất khi đóng trình duyệt)
     let activeSecretKey = sessionStorage.getItem("pidvfx_session_token") || "";
+    let isSavingCloud = false;
+    let pendingCloudSave = false;
+    let syncDebounceTimer = null;
 
     let state = {
         settings: {
@@ -67,6 +71,160 @@
     const toastMsg = document.getElementById('toastMsg');
     const toastText = document.getElementById('toastText');
 
+    const projImageInput = document.getElementById('projImage');
+    const projYoutubeInput = document.getElementById('projYoutube');
+    const projImagePreviewWrap = document.getElementById('projImagePreviewWrap');
+    const projImagePreview = document.getElementById('projImagePreview');
+    const projImageStatus = document.getElementById('projImageStatus');
+
+    const movImageInput = document.getElementById('movImage');
+    const movImagePreviewWrap = document.getElementById('movImagePreviewWrap');
+    const movImagePreview = document.getElementById('movImagePreview');
+    const movImageStatus = document.getElementById('movImageStatus');
+
+    // =========================================================================
+    // 0. SYNC & IMAGE URL HELPERS
+    // =========================================================================
+    function markDirty() {
+        try {
+            localStorage.setItem(UNSYNCED_KEY, String(Date.now()));
+        } catch (err) {}
+    }
+
+    function clearDirty() {
+        try {
+            localStorage.removeItem(UNSYNCED_KEY);
+        } catch (err) {}
+    }
+
+    function isDirty() {
+        try {
+            return Boolean(localStorage.getItem(UNSYNCED_KEY));
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function appendCacheBuster(url) {
+        return `${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`;
+    }
+
+    function isGoogleDriveUrl(url) {
+        return /^https?:\/\/(drive\.google\.com|drive\.usercontent\.google\.com)\//i.test(url || '');
+    }
+
+    function normalizeImageUrl(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== 'string') return '';
+        const url = rawUrl.trim();
+        if (!url) return '';
+
+        if (/^https?:\/\/lh\d+\.googleusercontent\.com\//i.test(url)) {
+            return url;
+        }
+
+        if (isGoogleDriveUrl(url)) {
+            const pathMatch = url.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+            const queryMatch = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+            const fileId = (pathMatch && pathMatch[1]) || (queryMatch && queryMatch[1]);
+            if (fileId) {
+                return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+            }
+        }
+
+        return url;
+    }
+
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function normalizeAllStateImages() {
+        let changed = false;
+        if (Array.isArray(state.projects)) {
+            state.projects.forEach(p => {
+                if (p && typeof p.image === 'string') {
+                    const next = normalizeImageUrl(p.image);
+                    if (next !== p.image) {
+                        p.image = next;
+                        changed = true;
+                    }
+                }
+            });
+        }
+        if (Array.isArray(state.movies)) {
+            state.movies.forEach(m => {
+                if (m && typeof m.image === 'string') {
+                    const next = normalizeImageUrl(m.image);
+                    if (next !== m.image) {
+                        m.image = next;
+                        changed = true;
+                    }
+                }
+            });
+        }
+        return changed;
+    }
+
+    function updateImagePreview(rawInput, fallbackUrl, wrapEl, imgEl, statusEl) {
+        if (!wrapEl || !imgEl || !statusEl) return;
+
+        const trimmed = (rawInput || '').trim();
+        const normalized = normalizeImageUrl(trimmed) || fallbackUrl || '';
+        const wasConverted = Boolean(trimmed && isGoogleDriveUrl(trimmed) && normalized !== trimmed);
+
+        if (!normalized) {
+            wrapEl.style.display = 'none';
+            wrapEl.dataset.previewUrl = '';
+            imgEl.removeAttribute('src');
+            statusEl.textContent = '';
+            statusEl.className = 'img-preview-status';
+            return;
+        }
+
+        wrapEl.style.display = 'flex';
+        wrapEl.dataset.previewUrl = normalized;
+        statusEl.className = 'img-preview-status info';
+        statusEl.textContent = wasConverted
+            ? 'Đã tự động chuyển link Google Drive sang link ảnh trực tiếp. Đang tải xem trước...'
+            : 'Đang tải ảnh xem trước...';
+
+        imgEl.onload = function () {
+            if (wrapEl.dataset.previewUrl !== normalized) return;
+            statusEl.className = 'img-preview-status ok';
+            statusEl.textContent = wasConverted
+                ? 'Ảnh Google Drive hiển thị tốt! (Đã tự chuyển đổi sang URL ảnh trực tiếp)'
+                : 'Ảnh hiển thị tốt!';
+        };
+
+        imgEl.onerror = function () {
+            if (wrapEl.dataset.previewUrl !== normalized) return;
+            statusEl.className = 'img-preview-status err';
+            if (isGoogleDriveUrl(trimmed) || isGoogleDriveUrl(normalized)) {
+                statusEl.textContent = 'Không tải được ảnh Google Drive. Hãy kiểm tra lại URL và chắc chắn file đã bật quyền "Bất kỳ ai có đường liên kết đều có thể xem".';
+            } else {
+                statusEl.textContent = 'Không tải được ảnh từ đường dẫn này. Vui lòng kiểm tra lại URL hoặc đường dẫn file.';
+            }
+        };
+
+        imgEl.src = normalized;
+    }
+
+    function refreshProjectPreview() {
+        const ytParsed = parseYouTube(projYoutubeInput ? projYoutubeInput.value.trim() : '');
+        const rawImg = projImageInput ? projImageInput.value : '';
+        updateImagePreview(rawImg, ytParsed.thumbnail, projImagePreviewWrap, projImagePreview, projImageStatus);
+    }
+
+    function refreshMoviePreview() {
+        const rawImg = movImageInput ? movImageInput.value : '';
+        updateImagePreview(rawImg, '', movImagePreviewWrap, movImagePreview, movImageStatus);
+    }
+
     // =========================================================================
     // 1. CRYPTO HELPER (SHA-256 BĂM MẬT KHẨU 1 CHIỀU)
     // =========================================================================
@@ -102,8 +260,14 @@
         let authenticated = false;
 
         // Ưu tiên 1: Nếu đã có cấu hình Google Apps Script Webhook, xác thực trực tiếp trên Server Google
-        const cached = localStorage.getItem(STORAGE_KEY);
-        const webhookUrl = cached && JSON.parse(cached).settings && JSON.parse(cached).settings.googleDriveWebhookUrl;
+        let webhookUrl = "";
+        try {
+            const cached = localStorage.getItem(STORAGE_KEY);
+            const parsedCached = cached ? JSON.parse(cached) : null;
+            webhookUrl = parsedCached && parsedCached.settings && parsedCached.settings.googleDriveWebhookUrl;
+        } catch (err) {
+            console.warn("Cached webhook parse error", err);
+        }
 
         if (webhookUrl) {
             try {
@@ -161,20 +325,33 @@
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
             try {
-                state = JSON.parse(cached);
-                updateUI();
+                const parsed = JSON.parse(cached);
+                if (parsed && typeof parsed === 'object') {
+                    state = parsed;
+                    state.settings = state.settings || {};
+                    updateUI();
+                }
             } catch (err) {
                 console.warn("Cached data parse error", err);
             }
         }
 
-        // 2. Nạp site_data.json nội bộ nếu rỗng
-        if (!state.projects || state.projects.length === 0) {
+        state.settings = state.settings || {};
+
+        // 2. Nạp site_data.json nội bộ nếu dữ liệu rỗng HOẶC chưa có googleDriveWebhookUrl
+        const needsProjects = !state.projects || state.projects.length === 0;
+        const needsWebhook = !state.settings.googleDriveWebhookUrl;
+        if (needsProjects || needsWebhook) {
             try {
-                const resp = await fetch('data/site_data.json');
+                const resp = await fetch(`data/site_data.json?v=${Date.now()}`);
                 if (resp.ok) {
                     const data = await resp.json();
-                    state = data;
+                    if (needsProjects) {
+                        state = data;
+                        state.settings = state.settings || {};
+                    } else if (data && data.settings && data.settings.googleDriveWebhookUrl) {
+                        state.settings.googleDriveWebhookUrl = data.settings.googleDriveWebhookUrl;
+                    }
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                     updateUI();
                 }
@@ -185,33 +362,44 @@
 
         // 3. Đồng bộ dữ liệu mới nhất từ Google Drive nếu có Webhook
         if (state.settings && state.settings.googleDriveWebhookUrl) {
-            fetchFromGoogleDrive(state.settings.googleDriveWebhookUrl);
+            if (isDirty()) {
+                setSyncStatus("error", "Có thay đổi chưa đồng bộ Google Drive");
+            } else {
+                fetchFromGoogleDrive(state.settings.googleDriveWebhookUrl);
+            }
         }
     }
 
     async function fetchFromGoogleDrive(url) {
-        setSyncStatus(false, "Đang kết nối Google Drive...");
+        setSyncStatus("syncing", "Đang kết nối Google Drive...");
         try {
-            const resp = await fetch(url);
+            const resp = await fetch(appendCacheBuster(url));
             if (resp.ok) {
                 const data = await resp.json();
                 if (data && (data.projects || data.movies)) {
+                    data.settings = data.settings || {};
+                    data.settings.googleDriveWebhookUrl = data.settings.googleDriveWebhookUrl || url;
                     state = data;
+                    clearDirty();
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                     updateUI();
-                    setSyncStatus(true, "Google Drive Kết Nối Tốt");
+                    setSyncStatus("online", "Google Drive Kết Nối Tốt");
                     return;
                 }
             }
         } catch (err) {
             console.warn("Could not fetch from Google Drive webhook", err);
         }
-        setSyncStatus(false, "Chế độ lưu bộ nhớ máy");
+        setSyncStatus("error", "Chế độ lưu bộ nhớ máy");
     }
 
-    function setSyncStatus(isOnline, text) {
-        if (isOnline) {
+    function setSyncStatus(status, text) {
+        if (status === true || status === "online") {
             syncDot.className = "sync-dot online";
+        } else if (status === "syncing") {
+            syncDot.className = "sync-dot syncing";
+        } else if (status === "error") {
+            syncDot.className = "sync-dot error";
         } else {
             syncDot.className = "sync-dot";
         }
@@ -224,7 +412,11 @@
         if (gdriveWebhookInput && state.settings) {
             gdriveWebhookInput.value = state.settings.googleDriveWebhookUrl || "";
             if (state.settings.googleDriveWebhookUrl) {
-                setSyncStatus(true, "Google Drive Connected");
+                if (isDirty()) {
+                    setSyncStatus("error", "Có thay đổi chưa đồng bộ Google Drive");
+                } else {
+                    setSyncStatus("online", "Google Drive Connected");
+                }
             }
         }
     }
@@ -266,25 +458,28 @@
 
         const html = projects.map((p, idx) => {
             const isActive = p.active !== false;
-            const imgSrc = p.image || "imgThumb/showreel.jpg";
+            const imgSrc = normalizeImageUrl(p.image) || "imgThumb/showreel.jpg";
+            const safeName = escapeHtml(p.name);
+            const safeCategory = escapeHtml(p.category || 'VFX / 3D');
+            const safeEmbedUrl = escapeHtml(p.embedUrl);
 
             return `
                 <tr>
                     <td style="color: var(--text-muted); font-weight: 600;">
                         <div style="display: flex; flex-direction: column; gap: 2px;">
-                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;" onclick="window.adminApp.moveProject(${idx}, -1)" title="Lên" ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''}><i class="fas fa-chevron-up"></i></button>
-                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;" onclick="window.adminApp.moveProject(${idx}, 1)" title="Xuống" ${idx === projects.length - 1 ? 'disabled style="opacity:0.3;"' : ''}><i class="fas fa-chevron-down"></i></button>
+                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${idx === 0 ? 'opacity:0.3;' : ''}" onclick="window.adminApp.moveProject(${idx}, -1)" title="Lên" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-chevron-up"></i></button>
+                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${idx === projects.length - 1 ? 'opacity:0.3;' : ''}" onclick="window.adminApp.moveProject(${idx}, 1)" title="Xuống" ${idx === projects.length - 1 ? 'disabled' : ''}><i class="fas fa-chevron-down"></i></button>
                         </div>
                     </td>
                     <td>
-                        <img src="${imgSrc}" class="thumb-preview" alt="${p.name}" onerror="this.src='images/logo-white.png';">
+                        <img src="${escapeHtml(imgSrc)}" class="thumb-preview" alt="${safeName}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='images/logo-white.png';">
                     </td>
                     <td>
-                        <div class="item-title">${p.name}</div>
-                        <div class="item-sub"><i class="fas fa-tag" style="color: var(--accent-red); margin-right: 4px;"></i>${p.category || 'VFX / 3D'}</div>
+                        <div class="item-title">${safeName}</div>
+                        <div class="item-sub"><i class="fas fa-tag" style="color: var(--accent-red); margin-right: 4px;"></i>${safeCategory}</div>
                     </td>
                     <td>
-                        <a href="${p.embedUrl}" target="_blank" style="color: #60a5fa; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
+                        <a href="${safeEmbedUrl}" target="_blank" style="color: #60a5fa; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
                             <i class="fab fa-youtube"></i> Xem link
                         </a>
                     </td>
@@ -321,23 +516,26 @@
 
         const html = movies.map((m, idx) => {
             const isActive = m.active !== false;
+            const movImgSrc = normalizeImageUrl(m.image) || "images/logo-white.png";
+            const safeName = escapeHtml(m.name);
+            const safeImage = escapeHtml(m.image);
             return `
                 <tr>
                     <td style="color: var(--text-muted); font-weight: 600; width: 60px;">
                         <div style="display: flex; flex-direction: column; gap: 2px;">
-                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;" onclick="window.adminApp.moveMovie(${idx}, -1)" title="Lên" ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''}><i class="fas fa-chevron-up"></i></button>
-                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;" onclick="window.adminApp.moveMovie(${idx}, 1)" title="Xuống" ${idx === movies.length - 1 ? 'disabled style="opacity:0.3;"' : ''}><i class="fas fa-chevron-down"></i></button>
+                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${idx === 0 ? 'opacity:0.3;' : ''}" onclick="window.adminApp.moveMovie(${idx}, -1)" title="Lên" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-chevron-up"></i></button>
+                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${idx === movies.length - 1 ? 'opacity:0.3;' : ''}" onclick="window.adminApp.moveMovie(${idx}, 1)" title="Xuống" ${idx === movies.length - 1 ? 'disabled' : ''}><i class="fas fa-chevron-down"></i></button>
                         </div>
                     </td>
                     <td style="width: 70px;">
-                        <img src="${m.image}" class="thumb-preview-poster" alt="${m.name}" onerror="this.src='images/logo-white.png';">
+                        <img src="${escapeHtml(movImgSrc)}" class="thumb-preview-poster" alt="${safeName}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='images/logo-white.png';">
                     </td>
                     <td style="min-width: 180px;">
-                        <div class="item-title">${m.name}</div>
+                        <div class="item-title">${safeName}</div>
                     </td>
                     <td style="max-width: 250px;">
-                        <div style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${m.image}">
-                            <code style="color: #a0a5ad; font-size: 11px;">${m.image}</code>
+                        <div style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${safeImage}">
+                            <code style="color: #a0a5ad; font-size: 11px;">${safeImage}</code>
                         </div>
                     </td>
                     <td style="width: 110px; text-align: center; white-space: nowrap;">
@@ -369,7 +567,9 @@
             state.projects[index] = state.projects[newIndex];
             state.projects[newIndex] = temp;
             renderProjectsTable();
+            markDirty();
             autoSaveLocal();
+            scheduleCloudSync(1200);
         },
 
         moveMovie: function (index, direction) {
@@ -379,14 +579,18 @@
             state.movies[index] = state.movies[newIndex];
             state.movies[newIndex] = temp;
             renderMoviesTable();
+            markDirty();
             autoSaveLocal();
+            scheduleCloudSync(1200);
         },
 
         toggleProjectActive: function (index) {
             if (state.projects[index]) {
                 state.projects[index].active = !state.projects[index].active;
                 renderProjectsTable();
+                markDirty();
                 autoSaveLocal();
+                scheduleCloudSync(1200);
             }
         },
 
@@ -398,8 +602,9 @@
             document.getElementById('projName').value = p.name;
             document.getElementById('projYoutube').value = p.embedUrl;
             document.getElementById('projCategory').value = p.category || "";
-            document.getElementById('projImage').value = p.image || "";
+            document.getElementById('projImage').value = normalizeImageUrl(p.image || "");
             document.getElementById('projActive').checked = p.active !== false;
+            refreshProjectPreview();
             modalProject.classList.add('open');
         },
 
@@ -408,8 +613,10 @@
             if (confirm(`Bạn có chắc chắn muốn xóa dự án "${p.name}"?`)) {
                 state.projects.splice(index, 1);
                 renderProjectsTable();
+                markDirty();
                 autoSaveLocal();
                 showToast(`Đã xóa "${p.name}"`);
+                scheduleCloudSync(0);
             }
         },
 
@@ -417,7 +624,9 @@
             if (state.movies[index]) {
                 state.movies[index].active = !state.movies[index].active;
                 renderMoviesTable();
+                markDirty();
                 autoSaveLocal();
+                scheduleCloudSync(1200);
             }
         },
 
@@ -427,8 +636,9 @@
             document.getElementById('movieEditIndex').value = index;
             document.getElementById('modalMovieTitle').textContent = "Chỉnh Sửa Poster Phim";
             document.getElementById('movName').value = m.name;
-            document.getElementById('movImage').value = m.image;
+            document.getElementById('movImage').value = normalizeImageUrl(m.image || "");
             document.getElementById('movActive').checked = m.active !== false;
+            refreshMoviePreview();
             modalMovie.classList.add('open');
         },
 
@@ -437,8 +647,10 @@
             if (confirm(`Bạn có chắc chắn muốn xóa poster phim "${m.name}"?`)) {
                 state.movies.splice(index, 1);
                 renderMoviesTable();
+                markDirty();
                 autoSaveLocal();
                 showToast(`Đã xóa "${m.name}"`);
+                scheduleCloudSync(0);
             }
         }
     };
@@ -446,13 +658,26 @@
     // =========================================================================
     // 8. FORM SUBMISSIONS
     // =========================================================================
+    if (projImageInput) {
+        projImageInput.addEventListener('input', refreshProjectPreview);
+        projImageInput.addEventListener('change', refreshProjectPreview);
+    }
+    if (projYoutubeInput) {
+        projYoutubeInput.addEventListener('input', refreshProjectPreview);
+        projYoutubeInput.addEventListener('change', refreshProjectPreview);
+    }
+    if (movImageInput) {
+        movImageInput.addEventListener('input', refreshMoviePreview);
+        movImageInput.addEventListener('change', refreshMoviePreview);
+    }
+
     projectForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const editIdx = parseInt(document.getElementById('projectEditIndex').value, 10);
         const name = document.getElementById('projName').value.trim();
         const ytInput = document.getElementById('projYoutube').value.trim();
         const category = document.getElementById('projCategory').value.trim();
-        let image = document.getElementById('projImage').value.trim();
+        let image = normalizeImageUrl(document.getElementById('projImage').value);
         const active = document.getElementById('projActive').checked;
 
         const ytParsed = parseYouTube(ytInput);
@@ -471,22 +696,24 @@
 
         if (editIdx >= 0) {
             state.projects[editIdx] = projectObj;
-            showToast("Đã cập nhật dự án thành công!");
+            showToast("Đã cập nhật dự án (đang đồng bộ...)");
         } else {
             state.projects.unshift(projectObj);
-            showToast("Đã thêm dự án mới thành công!");
+            showToast("Đã thêm dự án mới (đang đồng bộ...)");
         }
 
         modalProject.classList.remove('open');
         renderProjectsTable();
+        markDirty();
         autoSaveLocal();
+        scheduleCloudSync(0);
     });
 
     movieForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const editIdx = parseInt(document.getElementById('movieEditIndex').value, 10);
         const name = document.getElementById('movName').value.trim();
-        const image = document.getElementById('movImage').value.trim();
+        const image = normalizeImageUrl(document.getElementById('movImage').value);
         const active = document.getElementById('movActive').checked;
 
         const movieObj = {
@@ -497,15 +724,17 @@
 
         if (editIdx >= 0) {
             state.movies[editIdx] = movieObj;
-            showToast("Đã cập nhật poster phim!");
+            showToast("Đã cập nhật poster phim (đang đồng bộ...)");
         } else {
             state.movies.unshift(movieObj);
-            showToast("Đã thêm poster phim mới!");
+            showToast("Đã thêm poster phim mới (đang đồng bộ...)");
         }
 
         modalMovie.classList.remove('open');
         renderMoviesTable();
+        markDirty();
         autoSaveLocal();
+        scheduleCloudSync(0);
     });
 
     btnOpenAddProject.addEventListener('click', function () {
@@ -513,6 +742,7 @@
         document.getElementById('modalProjectTitle').textContent = "Thêm Video Dự Án Mới";
         projectForm.reset();
         document.getElementById('projActive').checked = true;
+        refreshProjectPreview();
         modalProject.classList.add('open');
     });
 
@@ -524,6 +754,7 @@
         document.getElementById('modalMovieTitle').textContent = "Thêm Poster Phim Mới";
         movieForm.reset();
         document.getElementById('movActive').checked = true;
+        refreshMoviePreview();
         modalMovie.classList.add('open');
     });
 
@@ -552,48 +783,136 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    async function saveToGoogleDrive() {
-        autoSaveLocal();
-        const webhookUrl = (gdriveWebhookInput.value || "").trim();
-        state.settings.googleDriveWebhookUrl = webhookUrl;
-        autoSaveLocal();
-
+    function scheduleCloudSync(delayMs = 0) {
+        state.settings = state.settings || {};
+        const webhookUrl = ((gdriveWebhookInput && gdriveWebhookInput.value) || state.settings.googleDriveWebhookUrl || "").trim();
         if (!webhookUrl) {
-            showToast("Đã lưu vào máy tính! (Chưa cấu hình Google Drive Webhook)");
+            setSyncStatus(false, "Đã lưu trên máy (chưa nối Drive)");
             return;
         }
-
-        btnSaveAll.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang lưu...';
-        btnSaveAll.disabled = true;
-
-        try {
-            // Gửi payload kèm Secret Key trong session RAM
-            const payload = {
-                secretKey: activeSecretKey || "pidvfx2026",
-                data: state
-            };
-
-            await fetch(webhookUrl, {
-                method: "POST",
-                mode: "no-cors",
-                headers: {
-                    "Content-Type": "text/plain;charset=utf-8"
-                },
-                body: JSON.stringify(payload)
-            });
-
-            setSyncStatus(true, "Đã lưu lên Google Drive");
-            showToast("Dữ liệu đã được lưu an toàn lên Google Drive!");
-        } catch (err) {
-            console.error("Save to Google Drive failed:", err);
-            showToast("Lỗi khi kết nối Google Drive! Đã lưu bản sao trên máy.");
-        } finally {
-            btnSaveAll.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Lưu Dữ Liệu';
-            btnSaveAll.disabled = false;
+        clearTimeout(syncDebounceTimer);
+        if (delayMs <= 0) {
+            saveToGoogleDrive({ triggeredByAuto: true });
+        } else {
+            setSyncStatus("syncing", "Đang chuẩn bị đồng bộ Drive...");
+            syncDebounceTimer = setTimeout(() => {
+                saveToGoogleDrive({ triggeredByAuto: true });
+            }, delayMs);
         }
     }
 
-    btnSaveAll.addEventListener('click', saveToGoogleDrive);
+    async function saveToGoogleDrive({ triggeredByAuto = false } = {}) {
+        clearTimeout(syncDebounceTimer);
+        state.settings = state.settings || {};
+        const webhookUrl = ((gdriveWebhookInput && gdriveWebhookInput.value) || state.settings.googleDriveWebhookUrl || "").trim();
+        state.settings.googleDriveWebhookUrl = webhookUrl;
+
+        const normalizedChanged = normalizeAllStateImages();
+        if (normalizedChanged) {
+            renderProjectsTable();
+            renderMoviesTable();
+        }
+        autoSaveLocal();
+
+        if (!webhookUrl) {
+            clearDirty();
+            if (!triggeredByAuto) {
+                showToast("Đã lưu vào máy tính! (Chưa cấu hình Google Drive Webhook)");
+            }
+            return;
+        }
+
+        if (isSavingCloud) {
+            pendingCloudSave = true;
+            return;
+        }
+
+        isSavingCloud = true;
+        btnSaveAll.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang lưu...';
+        btnSaveAll.disabled = true;
+        setSyncStatus("syncing", "Đang lưu lên Google Drive...");
+
+        try {
+            const saveMarker = `save_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            const payload = {
+                secretKey: activeSecretKey || "pidvfx2026",
+                data: Object.assign({}, state, { _clientSaveId: saveMarker })
+            };
+            const bodyText = JSON.stringify(payload);
+            let result = null;
+
+            try {
+                // Thử gửi POST CORS chuẩn để đọc trực tiếp phản hồi từ Google Apps Script
+                const resp = await fetch(webhookUrl, {
+                    method: "POST",
+                    redirect: "follow",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: bodyText
+                });
+
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status}`);
+                }
+
+                result = await resp.json();
+            } catch (corsErr) {
+                console.warn("CORS POST failed, falling back to no-cors + GET verification:", corsErr);
+
+                await fetch(webhookUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: bodyText
+                });
+
+                await new Promise(resolve => setTimeout(resolve, 600));
+
+                const verifyResp = await fetch(appendCacheBuster(webhookUrl));
+                if (!verifyResp.ok) {
+                    throw new Error(`Không xác minh được dữ liệu sau khi lưu (HTTP ${verifyResp.status})`);
+                }
+                const remoteData = await verifyResp.json();
+                if (!remoteData || remoteData._clientSaveId !== saveMarker) {
+                    throw new Error("Dữ liệu trên Google Drive chưa được cập nhật (kiểm tra mật khẩu hoặc quyền Deploy Web App).");
+                }
+                result = {
+                    success: true,
+                    timestamp: remoteData.lastUpdated
+                };
+            }
+
+            if (result && result.success === false) {
+                throw new Error(result.error || "Google Drive từ chối lưu dữ liệu");
+            }
+
+            if (result && result.timestamp) {
+                state.lastUpdated = result.timestamp;
+            }
+            clearDirty();
+            autoSaveLocal();
+            setSyncStatus("online", "Đã đồng bộ Google Drive");
+            showToast("Đã lưu và đồng bộ lên Google Drive thành công!");
+        } catch (err) {
+            console.error("Save to Google Drive failed:", err);
+            markDirty();
+            setSyncStatus("error", "Lỗi đồng bộ Google Drive");
+            showToast("Lỗi lưu lên Google Drive: " + (err && err.message ? err.message : err), true);
+        } finally {
+            btnSaveAll.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Lưu Dữ Liệu';
+            btnSaveAll.disabled = false;
+            isSavingCloud = false;
+            if (pendingCloudSave) {
+                pendingCloudSave = false;
+                saveToGoogleDrive({ triggeredByAuto: true });
+            }
+        }
+    }
+
+    btnSaveAll.addEventListener('click', () => saveToGoogleDrive({ triggeredByAuto: false }));
 
     btnTestWebhook.addEventListener('click', async function () {
         const url = gdriveWebhookInput.value.trim();
@@ -606,12 +925,13 @@
         btnTestWebhook.disabled = true;
 
         try {
-            const verifyUrl = `${url}${url.includes('?') ? '&' : '?'}action=verify&key=${encodeURIComponent(activeSecretKey || "pidvfx2026")}`;
+            const verifyUrl = `${url}${url.includes('?') ? '&' : '?'}action=verify&key=${encodeURIComponent(activeSecretKey || "pidvfx2026")}&t=${Date.now()}`;
             const resp = await fetch(verifyUrl);
             if (resp.ok) {
                 const resData = await resp.json();
                 if (resData && resData.authenticated) {
-                    setSyncStatus(true, "Google Drive Kết Nối Tốt");
+                    setSyncStatus("online", "Google Drive Kết Nối Tốt");
+                    state.settings = state.settings || {};
                     state.settings.googleDriveWebhookUrl = url;
                     autoSaveLocal();
                     alert("Kết nối và xác thực mật khẩu với Google Drive thành công 100%!");
@@ -653,9 +973,13 @@
                 const imported = JSON.parse(event.target.result);
                 if (imported.projects || imported.movies) {
                     state = imported;
+                    state.settings = state.settings || {};
+                    normalizeAllStateImages();
+                    markDirty();
                     autoSaveLocal();
                     updateUI();
-                    showToast("Nhập dữ liệu thành công!");
+                    showToast("Nhập dữ liệu thành công (đang đồng bộ...)");
+                    scheduleCloudSync(0);
                 } else {
                     alert("File JSON không đúng định dạng!");
                 }
@@ -666,17 +990,35 @@
         reader.readAsText(file);
     });
 
+    window.addEventListener('beforeunload', function (e) {
+        if (isSavingCloud || isDirty()) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
     // =========================================================================
     // 12. TOAST NOTIFICATION
     // =========================================================================
     let toastTimeout;
-    function showToast(msg) {
+    function showToast(msg, isError = false) {
         toastText.textContent = msg;
+        toastMsg.classList.toggle('toast-error', Boolean(isError));
+        const iconEl = toastMsg.querySelector('i');
+        if (iconEl) {
+            if (isError) {
+                iconEl.className = 'fas fa-exclamation-circle';
+                iconEl.style.color = '#ef4444';
+            } else {
+                iconEl.className = 'fas fa-check-circle';
+                iconEl.style.color = 'var(--accent-green)';
+            }
+        }
         toastMsg.classList.add('show');
         clearTimeout(toastTimeout);
         toastTimeout = setTimeout(() => {
             toastMsg.classList.remove('show');
-        }, 3200);
+        }, isError ? 4500 : 3200);
     }
 
     // Initialize Auth & App

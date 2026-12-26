@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
     <!-- Admin Stylesheet -->
-    <link rel="stylesheet" href="css/admin.css?v=2">
+    <link rel="stylesheet" href="css/admin.css?v=3">
 </head>
 
 <body>
@@ -230,7 +230,11 @@
                     <div class="input-group">
                         <label class="input-label" for="projImage">Ảnh Thumbnail</label>
                         <input type="text" id="projImage" class="form-control" placeholder="Đường dẫn ảnh (ví dụ: imgThumb/showreel.jpg hoặc link Google Drive/Web)...">
-                        <small style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">Để trống nếu muốn tự động lấy thumbnail từ YouTube.</small>
+                        <small style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">Để trống nếu muốn tự động lấy thumbnail từ YouTube. Link Google Drive sẽ tự chuyển sang link ảnh trực tiếp (file cần bật "Bất kỳ ai có đường liên kết đều có thể xem").</small>
+                        <div id="projImagePreviewWrap" class="img-preview-box" style="display: none;">
+                            <img id="projImagePreview" class="modal-img-preview modal-img-preview-video" referrerpolicy="no-referrer" alt="Preview">
+                            <div id="projImageStatus" class="img-preview-status"></div>
+                        </div>
                     </div>
 
                     <div class="input-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0;">
@@ -264,7 +268,12 @@
 
                     <div class="input-group">
                         <label class="input-label" for="movImage">Đường Dẫn Ảnh Poster *</label>
-                        <input type="text" id="movImage" class="form-control" placeholder="Ví dụ: imgThumb/movies/busan.jpg hoặc link web..." required>
+                        <input type="text" id="movImage" class="form-control" placeholder="Ví dụ: imgThumb/movies/busan.jpg hoặc link Google Drive / Web..." required>
+                        <small style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">Hỗ trợ link chia sẻ Google Drive (hệ thống sẽ tự chuyển sang link ảnh trực tiếp). File Drive cần đặt quyền "Bất kỳ ai có đường liên kết đều có thể xem".</small>
+                        <div id="movImagePreviewWrap" class="img-preview-box" style="display: none;">
+                            <img id="movImagePreview" class="modal-img-preview modal-img-preview-poster" referrerpolicy="no-referrer" alt="Preview">
+                            <div id="movImageStatus" class="img-preview-status"></div>
+                        </div>
                     </div>
 
                     <div class="input-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0;">
@@ -287,7 +296,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="script/admin.js?v=2"></script>
+    <script src="script/admin.js?v=3"></script>
 </body>
 
 </html>

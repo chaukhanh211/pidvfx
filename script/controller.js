@@ -6,6 +6,39 @@
 (function () {
     'use strict';
 
+    // Helpers: normalize Google Drive URLs & escape HTML attributes
+    function normalizeImageUrl(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== 'string') return '';
+        const url = rawUrl.trim();
+        if (!url) return '';
+
+        if (/^https?:\/\/lh\d+\.googleusercontent\.com\//i.test(url)) {
+            return url;
+        }
+
+        if (/^https?:\/\/(drive\.google\.com|drive\.usercontent\.google\.com)\//i.test(url)) {
+            const pathMatch = url.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+            const queryMatch = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+            const fileId = (pathMatch && pathMatch[1]) || (queryMatch && queryMatch[1]);
+            if (fileId) {
+                return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+            }
+        }
+
+        return url;
+    }
+
+    function escapeAttr(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    let movieSliderControlsBound = false;
+
     // Video Project Database
     let projectsData = [
         {
@@ -13,7 +46,7 @@
             name: "Showreel 2023 - 2024",
             category: "Showreel 2023 - 2024",
             embedUrl: "https://www.youtube.com/embed/FcLKPS69o-E?autoplay=1",
-            image: "imgThumb/skon.jpg"
+            image: "https://img.youtube.com/vi/FcLKPS69o-E/hqdefault.jpg"
         },
         {
             id: 1,
@@ -125,10 +158,12 @@
         // <span class="project-category">${project.category}</span>
         
         const html = projectsData.map((project, index) => {
+            const imgSrc = normalizeImageUrl(project.image) || "images/logo-white.png";
+            const safeName = escapeAttr(project.name);
             return `
                 <div class="project-card" data-index="${index}">
                     <div class="project-thumbnail">
-                        <img src="${project.image}" alt="${project.name}" loading="lazy" />
+                        <img src="${escapeAttr(imgSrc)}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='images/logo-white.png';" />
                         <div class="play-overlay">
                             <div class="play-circle" title="Play Video">
                                 <svg viewBox="0 0 24 24">
@@ -138,7 +173,7 @@
                         </div>
                     </div>
                     <div class="project-info">
-                        <h4 class="project-name">${project.name}</h4>
+                        <h4 class="project-name">${safeName}</h4>
                     </div>
                 </div>
             `;
@@ -506,13 +541,15 @@
         if (!track) return;
 
         const html = moviesData.map(movie => {
+            const imgSrc = normalizeImageUrl(movie.image) || "images/logo-white.png";
+            const safeName = escapeAttr(movie.name);
             return `
                 <div class="movie-poster-card">
                     <div class="movie-poster-img-wrap">
-                        <img src="${movie.image}" alt="${movie.name}" loading="lazy" />
+                        <img src="${escapeAttr(imgSrc)}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='images/logo-white.png';" />
                     </div>
                     <div class="movie-poster-info">
-                        <h4 class="movie-poster-name" title="${movie.name}">${movie.name}</h4>
+                        <h4 class="movie-poster-name" title="${safeName}">${safeName}</h4>
                     </div>
                 </div>
             `;
@@ -523,10 +560,12 @@
     }
 
     function bindMovieSliderControls() {
+        if (movieSliderControlsBound) return;
         const wrapper = document.getElementById('movieCarouselWrapper');
         const prevBtn = document.getElementById('movieSliderPrev');
         const nextBtn = document.getElementById('movieSliderNext');
         if (!wrapper) return;
+        movieSliderControlsBound = true;
 
         const scrollStep = 460;
 
@@ -572,17 +611,22 @@
     // DYNAMIC DATA SYNC (LOCAL STORAGE, BUNDLED JSON & GOOGLE DRIVE WEBHOOK)
     // =========================================================================
     const STORAGE_KEY = "pidvfx_site_data";
+    const UNSYNCED_KEY = "pidvfx_unsynced_at";
 
     async function syncDynamicData() {
         let webhookUrl = null;
+        let hasCachedData = false;
 
         // 1. Check local storage cache (instant load for device that visited admin)
         try {
             const cached = localStorage.getItem(STORAGE_KEY);
             if (cached) {
                 const parsed = JSON.parse(cached);
-                applyData(parsed);
-                if (parsed.settings && parsed.settings.googleDriveWebhookUrl) {
+                if (parsed && (Array.isArray(parsed.projects) || Array.isArray(parsed.movies))) {
+                    applyData(parsed);
+                    hasCachedData = true;
+                }
+                if (parsed && parsed.settings && parsed.settings.googleDriveWebhookUrl) {
                     webhookUrl = parsed.settings.googleDriveWebhookUrl;
                 }
             }
@@ -593,7 +637,9 @@
             const resp = await fetch('data/site_data.json?v=' + Date.now());
             if (resp.ok) {
                 const data = await resp.json();
-                applyData(data);
+                if (!hasCachedData) {
+                    applyData(data);
+                }
                 if (!webhookUrl && data.settings && data.settings.googleDriveWebhookUrl) {
                     webhookUrl = data.settings.googleDriveWebhookUrl;
                 }
@@ -607,10 +653,21 @@
                 if (gResp.ok) {
                     const gData = await gResp.json();
                     if (gData && (gData.projects || gData.movies)) {
-                        applyData(gData);
+                        let skipOverwrite = false;
                         try {
-                            localStorage.setItem(STORAGE_KEY, JSON.stringify(gData));
+                            const unsyncedRaw = localStorage.getItem(UNSYNCED_KEY);
+                            const unsyncedAt = unsyncedRaw ? parseInt(unsyncedRaw, 10) : 0;
+                            if (hasCachedData && unsyncedAt && !Number.isNaN(unsyncedAt) && (Date.now() - unsyncedAt < 5 * 60 * 1000)) {
+                                skipOverwrite = true;
+                            }
                         } catch (err) {}
+
+                        if (!skipOverwrite) {
+                            applyData(gData);
+                            try {
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(gData));
+                            } catch (err) {}
+                        }
                     }
                 }
             } catch (e) {
