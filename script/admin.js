@@ -19,6 +19,11 @@
     let pendingCloudSave = false;
     let syncDebounceTimer = null;
 
+    const uiState = {
+        projects: { query: "", page: 1, pageSize: 10 },
+        movies: { query: "", page: 1, pageSize: 10 }
+    };
+
     let state = {
         settings: {
             studioName: "PID VFX",
@@ -47,6 +52,14 @@
     const moviesTableBody = document.getElementById('moviesTableBody');
     const projectCount = document.getElementById('projectCount');
     const movieCount = document.getElementById('movieCount');
+
+    const projectSearchInput = document.getElementById('projectSearchInput');
+    const btnClearProjectSearch = document.getElementById('btnClearProjectSearch');
+    const projectsPagination = document.getElementById('projectsPagination');
+
+    const movieSearchInput = document.getElementById('movieSearchInput');
+    const btnClearMovieSearch = document.getElementById('btnClearMovieSearch');
+    const moviesPagination = document.getElementById('moviesPagination');
 
     const modalProject = document.getElementById('modalProject');
     const projectForm = document.getElementById('projectForm');
@@ -223,6 +236,105 @@
     function refreshMoviePreview() {
         const rawImg = movImageInput ? movImageInput.value : '';
         updateImagePreview(rawImg, '', movImagePreviewWrap, movImagePreview, movImageStatus);
+    }
+
+    function normalizeSearchText(str) {
+        return String(str == null ? '' : str)
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .replace(/Đ/g, 'd')
+            .trim();
+    }
+
+    function getPageNumbers(currentPage, totalPages) {
+        if (totalPages <= 7) {
+            const arr = [];
+            for (let i = 1; i <= totalPages; i++) arr.push(i);
+            return arr;
+        }
+
+        const pageSet = new Set([1, totalPages]);
+        for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+            if (i >= 1 && i <= totalPages) pageSet.add(i);
+        }
+
+        const sorted = Array.from(pageSet).sort((a, b) => a - b);
+        const result = [];
+        for (let i = 0; i < sorted.length; i++) {
+            if (i > 0 && sorted[i] - sorted[i - 1] > 1) {
+                result.push('...');
+            }
+            result.push(sorted[i]);
+        }
+        return result;
+    }
+
+    function renderPaginationBar(containerEl, opts) {
+        if (!containerEl) return;
+        const {
+            totalItems,
+            filteredItems,
+            currentPage,
+            pageSize,
+            totalPages,
+            startIdx,
+            endIdx,
+            isSearching,
+            itemLabel,
+            onPageFn,
+            onPageSizeFn
+        } = opts;
+
+        if (totalItems === 0) {
+            containerEl.innerHTML = '';
+            containerEl.style.display = 'none';
+            return;
+        }
+
+        containerEl.style.display = 'flex';
+
+        const infoText = filteredItems === 0
+            ? `Không có kết quả nào (tổng ${totalItems} ${itemLabel})`
+            : `Hiển thị ${startIdx + 1}–${endIdx} trên ${filteredItems} ${isSearching ? `kết quả (tổng ${totalItems})` : itemLabel}`;
+
+        const sizes = [5, 10, 20, 50, 0];
+        const sizeOptions = sizes.map(s => {
+            const label = s === 0 ? 'Tất cả' : `${s} / trang`;
+            const selected = pageSize === s ? ' selected' : '';
+            return `<option value="${s}"${selected}>${label}</option>`;
+        }).join('');
+
+        let controlsHtml = '';
+        if (filteredItems > 0) {
+            const pages = getPageNumbers(currentPage, totalPages);
+            const pageButtons = pages.map(p => {
+                if (p === '...') {
+                    return `<span class="page-ellipsis">...</span>`;
+                }
+                const activeClass = p === currentPage ? ' active' : '';
+                return `<button type="button" class="page-btn${activeClass}" onclick="window.adminApp.${onPageFn}(${p})" ${p === currentPage ? 'aria-current="page"' : ''}>${p}</button>`;
+            }).join('');
+
+            controlsHtml = `
+                <div class="pagination-controls">
+                    <button type="button" class="page-btn" onclick="window.adminApp.${onPageFn}(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''} title="Trang trước" aria-label="Trang trước"><i class="fas fa-chevron-left"></i></button>
+                    ${pageButtons}
+                    <button type="button" class="page-btn" onclick="window.adminApp.${onPageFn}(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''} title="Trang sau" aria-label="Trang sau"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            `;
+        }
+
+        containerEl.innerHTML = `
+            <div class="pagination-info">
+                <span>${infoText}</span>
+                <select class="page-size-select" aria-label="Số mục mỗi trang" onchange="window.adminApp.${onPageSizeFn}(Number(this.value))">
+                    ${sizeOptions}
+                </select>
+            </div>
+            ${controlsHtml}
+        `;
     }
 
     // =========================================================================
@@ -449,56 +561,103 @@
     function renderProjectsTable() {
         if (!projectsTableBody) return;
         const projects = state.projects || [];
-        projectCount.textContent = projects.length;
+        const rawQuery = uiState.projects.query;
+        const normQuery = normalizeSearchText(rawQuery);
+        const isSearching = normQuery.length > 0;
+
+        const indexed = projects.map((item, origIdx) => ({ item, origIdx }));
+        const filtered = isSearching
+            ? indexed.filter(({ item }) => {
+                const haystack = normalizeSearchText([
+                    item && item.name,
+                    item && item.category,
+                    item && item.embedUrl,
+                    item && item.image
+                ].join(' '));
+                return haystack.includes(normQuery);
+            })
+            : indexed;
+
+        projectCount.textContent = isSearching ? `${filtered.length} / ${projects.length}` : projects.length;
+
+        const effectiveSize = uiState.projects.pageSize > 0
+            ? uiState.projects.pageSize
+            : Math.max(1, filtered.length);
+        const totalPages = Math.max(1, Math.ceil(filtered.length / effectiveSize));
+        if (uiState.projects.page > totalPages) uiState.projects.page = totalPages;
+        if (uiState.projects.page < 1) uiState.projects.page = 1;
+
+        const startIdx = (uiState.projects.page - 1) * effectiveSize;
+        const endIdx = Math.min(startIdx + effectiveSize, filtered.length);
+        const pageItems = filtered.slice(startIdx, endIdx);
 
         if (projects.length === 0) {
             projectsTableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">Chưa có video nào. Bấm "Thêm Video Mới" để bắt đầu.</td></tr>`;
-            return;
+        } else if (filtered.length === 0) {
+            projectsTableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">Không tìm thấy video nào khớp với "${escapeHtml(rawQuery)}".</td></tr>`;
+        } else {
+            const html = pageItems.map(({ item: p, origIdx }) => {
+                const isActive = p.active !== false;
+                const imgSrc = normalizeImageUrl(p.image) || "imgThumb/showreel.jpg";
+                const safeName = escapeHtml(p.name);
+                const safeCategory = escapeHtml(p.category || 'VFX / 3D');
+                const safeEmbedUrl = escapeHtml(p.embedUrl);
+                const disableUp = isSearching || origIdx === 0;
+                const disableDown = isSearching || origIdx === projects.length - 1;
+                const upTitle = isSearching ? "Xóa từ khóa tìm kiếm để sắp xếp thứ tự" : "Lên";
+                const downTitle = isSearching ? "Xóa từ khóa tìm kiếm để sắp xếp thứ tự" : "Xuống";
+
+                return `
+                    <tr>
+                        <td style="color: var(--text-muted); font-weight: 600;">
+                            <div style="display: flex; flex-direction: column; gap: 2px;">
+                                <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${disableUp ? `opacity:${isSearching ? '0.25' : '0.3'};` : ''}" onclick="window.adminApp.moveProject(${origIdx}, -1)" title="${upTitle}" ${disableUp ? 'disabled' : ''}><i class="fas fa-chevron-up"></i></button>
+                                <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${disableDown ? `opacity:${isSearching ? '0.25' : '0.3'};` : ''}" onclick="window.adminApp.moveProject(${origIdx}, 1)" title="${downTitle}" ${disableDown ? 'disabled' : ''}><i class="fas fa-chevron-down"></i></button>
+                            </div>
+                        </td>
+                        <td>
+                            <img src="${escapeHtml(imgSrc)}" class="thumb-preview" alt="${safeName}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='images/logo-white.png';">
+                        </td>
+                        <td>
+                            <div class="item-title">${safeName}</div>
+                            <div class="item-sub"><i class="fas fa-tag" style="color: var(--accent-red); margin-right: 4px;"></i>${safeCategory}</div>
+                        </td>
+                        <td>
+                            <a href="${safeEmbedUrl}" target="_blank" style="color: #60a5fa; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="fab fa-youtube"></i> Xem link
+                            </a>
+                        </td>
+                        <td style="text-align: center; white-space: nowrap;">
+                            <span class="status-pill ${isActive ? 'active' : 'inactive'}" onclick="window.adminApp.toggleProjectActive(${origIdx})" title="Click để bật/tắt">
+                                ${isActive ? '● Hiển thị' : '○ Đang ẩn'}
+                            </span>
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <div class="row-actions" style="justify-content: flex-end;">
+                                <button class="btn-icon" onclick="window.adminApp.editProject(${origIdx})" title="Chỉnh sửa"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="btn-icon btn-delete" onclick="window.adminApp.deleteProject(${origIdx})" title="Xóa"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            projectsTableBody.innerHTML = html;
         }
 
-        const html = projects.map((p, idx) => {
-            const isActive = p.active !== false;
-            const imgSrc = normalizeImageUrl(p.image) || "imgThumb/showreel.jpg";
-            const safeName = escapeHtml(p.name);
-            const safeCategory = escapeHtml(p.category || 'VFX / 3D');
-            const safeEmbedUrl = escapeHtml(p.embedUrl);
-
-            return `
-                <tr>
-                    <td style="color: var(--text-muted); font-weight: 600;">
-                        <div style="display: flex; flex-direction: column; gap: 2px;">
-                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${idx === 0 ? 'opacity:0.3;' : ''}" onclick="window.adminApp.moveProject(${idx}, -1)" title="Lên" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-chevron-up"></i></button>
-                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${idx === projects.length - 1 ? 'opacity:0.3;' : ''}" onclick="window.adminApp.moveProject(${idx}, 1)" title="Xuống" ${idx === projects.length - 1 ? 'disabled' : ''}><i class="fas fa-chevron-down"></i></button>
-                        </div>
-                    </td>
-                    <td>
-                        <img src="${escapeHtml(imgSrc)}" class="thumb-preview" alt="${safeName}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='images/logo-white.png';">
-                    </td>
-                    <td>
-                        <div class="item-title">${safeName}</div>
-                        <div class="item-sub"><i class="fas fa-tag" style="color: var(--accent-red); margin-right: 4px;"></i>${safeCategory}</div>
-                    </td>
-                    <td>
-                        <a href="${safeEmbedUrl}" target="_blank" style="color: #60a5fa; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
-                            <i class="fab fa-youtube"></i> Xem link
-                        </a>
-                    </td>
-                    <td>
-                        <span class="status-pill ${isActive ? 'active' : 'inactive'}" onclick="window.adminApp.toggleProjectActive(${idx})" title="Click để bật/tắt">
-                            ${isActive ? '● Hiển thị' : '○ Đang ẩn'}
-                        </span>
-                    </td>
-                    <td>
-                        <div class="row-actions" style="justify-content: flex-end;">
-                            <button class="btn-icon" onclick="window.adminApp.editProject(${idx})" title="Chỉnh sửa"><i class="fas fa-pencil-alt"></i></button>
-                            <button class="btn-icon btn-delete" onclick="window.adminApp.deleteProject(${idx})" title="Xóa"><i class="fas fa-trash-alt"></i></button>
-                        </div>
-                    </td>
-                </tr>
-            `;
-        }).join('');
-
-        projectsTableBody.innerHTML = html;
+        renderPaginationBar(projectsPagination, {
+            totalItems: projects.length,
+            filteredItems: filtered.length,
+            currentPage: uiState.projects.page,
+            pageSize: uiState.projects.pageSize,
+            totalPages,
+            startIdx,
+            endIdx,
+            isSearching,
+            itemLabel: 'video',
+            onPageFn: 'setProjectPage',
+            onPageSizeFn: 'setProjectPageSize'
+        });
     }
 
     // =========================================================================
@@ -507,65 +666,137 @@
     function renderMoviesTable() {
         if (!moviesTableBody) return;
         const movies = state.movies || [];
-        movieCount.textContent = movies.length;
+        const rawQuery = uiState.movies.query;
+        const normQuery = normalizeSearchText(rawQuery);
+        const isSearching = normQuery.length > 0;
+
+        const indexed = movies.map((item, origIdx) => ({ item, origIdx }));
+        const filtered = isSearching
+            ? indexed.filter(({ item }) => {
+                const haystack = normalizeSearchText([
+                    item && item.name,
+                    item && item.image
+                ].join(' '));
+                return haystack.includes(normQuery);
+            })
+            : indexed;
+
+        movieCount.textContent = isSearching ? `${filtered.length} / ${movies.length}` : movies.length;
+
+        const effectiveSize = uiState.movies.pageSize > 0
+            ? uiState.movies.pageSize
+            : Math.max(1, filtered.length);
+        const totalPages = Math.max(1, Math.ceil(filtered.length / effectiveSize));
+        if (uiState.movies.page > totalPages) uiState.movies.page = totalPages;
+        if (uiState.movies.page < 1) uiState.movies.page = 1;
+
+        const startIdx = (uiState.movies.page - 1) * effectiveSize;
+        const endIdx = Math.min(startIdx + effectiveSize, filtered.length);
+        const pageItems = filtered.slice(startIdx, endIdx);
 
         if (movies.length === 0) {
             moviesTableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">Chưa có poster nào. Bấm "Thêm Poster Mới" để bắt đầu.</td></tr>`;
-            return;
+        } else if (filtered.length === 0) {
+            moviesTableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">Không tìm thấy poster nào khớp với "${escapeHtml(rawQuery)}".</td></tr>`;
+        } else {
+            const html = pageItems.map(({ item: m, origIdx }) => {
+                const isActive = m.active !== false;
+                const movImgSrc = normalizeImageUrl(m.image) || "images/logo-white.png";
+                const safeName = escapeHtml(m.name);
+                const safeImage = escapeHtml(m.image);
+                const disableUp = isSearching || origIdx === 0;
+                const disableDown = isSearching || origIdx === movies.length - 1;
+                const upTitle = isSearching ? "Xóa từ khóa tìm kiếm để sắp xếp thứ tự" : "Lên";
+                const downTitle = isSearching ? "Xóa từ khóa tìm kiếm để sắp xếp thứ tự" : "Xuống";
+
+                return `
+                    <tr>
+                        <td style="color: var(--text-muted); font-weight: 600; width: 60px;">
+                            <div style="display: flex; flex-direction: column; gap: 2px;">
+                                <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${disableUp ? `opacity:${isSearching ? '0.25' : '0.3'};` : ''}" onclick="window.adminApp.moveMovie(${origIdx}, -1)" title="${upTitle}" ${disableUp ? 'disabled' : ''}><i class="fas fa-chevron-up"></i></button>
+                                <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${disableDown ? `opacity:${isSearching ? '0.25' : '0.3'};` : ''}" onclick="window.adminApp.moveMovie(${origIdx}, 1)" title="${downTitle}" ${disableDown ? 'disabled' : ''}><i class="fas fa-chevron-down"></i></button>
+                            </div>
+                        </td>
+                        <td style="width: 70px;">
+                            <img src="${escapeHtml(movImgSrc)}" class="thumb-preview-poster" alt="${safeName}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='images/logo-white.png';">
+                        </td>
+                        <td style="min-width: 180px;">
+                            <div class="item-title">${safeName}</div>
+                        </td>
+                        <td style="max-width: 250px;">
+                            <div style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${safeImage}">
+                                <code style="color: #a0a5ad; font-size: 11px;">${safeImage}</code>
+                            </div>
+                        </td>
+                        <td style="width: 125px; text-align: center; white-space: nowrap;">
+                            <span class="status-pill ${isActive ? 'active' : 'inactive'}" onclick="window.adminApp.toggleMovieActive(${origIdx})" title="Click để bật/tắt">
+                                ${isActive ? '● Hiển thị' : '○ Đang ẩn'}
+                            </span>
+                        </td>
+                        <td style="width: 120px; text-align: right; white-space: nowrap;">
+                            <div class="row-actions" style="justify-content: flex-end;">
+                                <button class="btn-icon" onclick="window.adminApp.editMovie(${origIdx})" title="Chỉnh sửa"><i class="fas fa-edit"></i></button>
+                                <button class="btn-icon btn-delete" onclick="window.adminApp.deleteMovie(${origIdx})" title="Xóa"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            moviesTableBody.innerHTML = html;
         }
 
-        const html = movies.map((m, idx) => {
-            const isActive = m.active !== false;
-            const movImgSrc = normalizeImageUrl(m.image) || "images/logo-white.png";
-            const safeName = escapeHtml(m.name);
-            const safeImage = escapeHtml(m.image);
-            return `
-                <tr>
-                    <td style="color: var(--text-muted); font-weight: 600; width: 60px;">
-                        <div style="display: flex; flex-direction: column; gap: 2px;">
-                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${idx === 0 ? 'opacity:0.3;' : ''}" onclick="window.adminApp.moveMovie(${idx}, -1)" title="Lên" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-chevron-up"></i></button>
-                            <button class="btn-icon" style="width:24px;height:24px;font-size:10px;${idx === movies.length - 1 ? 'opacity:0.3;' : ''}" onclick="window.adminApp.moveMovie(${idx}, 1)" title="Xuống" ${idx === movies.length - 1 ? 'disabled' : ''}><i class="fas fa-chevron-down"></i></button>
-                        </div>
-                    </td>
-                    <td style="width: 70px;">
-                        <img src="${escapeHtml(movImgSrc)}" class="thumb-preview-poster" alt="${safeName}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='images/logo-white.png';">
-                    </td>
-                    <td style="min-width: 180px;">
-                        <div class="item-title">${safeName}</div>
-                    </td>
-                    <td style="max-width: 250px;">
-                        <div style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${safeImage}">
-                            <code style="color: #a0a5ad; font-size: 11px;">${safeImage}</code>
-                        </div>
-                    </td>
-                    <td style="width: 110px; text-align: center; white-space: nowrap;">
-                        <span class="status-pill ${isActive ? 'active' : 'inactive'}" onclick="window.adminApp.toggleMovieActive(${idx})" title="Click để bật/tắt">
-                            ${isActive ? '● Hiển thị' : '○ Đang ẩn'}
-                        </span>
-                    </td>
-                    <td style="width: 120px; text-align: right; white-space: nowrap;">
-                        <div class="row-actions" style="justify-content: flex-end;">
-                            <button class="btn-icon" onclick="window.adminApp.editMovie(${idx})" title="Chỉnh sửa"><i class="fas fa-edit"></i></button>
-                            <button class="btn-icon btn-delete" onclick="window.adminApp.deleteMovie(${idx})" title="Xóa"><i class="fas fa-trash-alt"></i></button>
-                        </div>
-                    </td>
-                </tr>
-            `;
-        }).join('');
-
-        moviesTableBody.innerHTML = html;
+        renderPaginationBar(moviesPagination, {
+            totalItems: movies.length,
+            filteredItems: filtered.length,
+            currentPage: uiState.movies.page,
+            pageSize: uiState.movies.pageSize,
+            totalPages,
+            startIdx,
+            endIdx,
+            isSearching,
+            itemLabel: 'poster',
+            onPageFn: 'setMoviePage',
+            onPageSizeFn: 'setMoviePageSize'
+        });
     }
 
     // =========================================================================
     // 7. GLOBAL ACTIONS EXPORTED
     // =========================================================================
     window.adminApp = {
+        setProjectPage: function (page) {
+            uiState.projects.page = page;
+            renderProjectsTable();
+        },
+
+        setProjectPageSize: function (size) {
+            uiState.projects.pageSize = size;
+            uiState.projects.page = 1;
+            renderProjectsTable();
+        },
+
+        setMoviePage: function (page) {
+            uiState.movies.page = page;
+            renderMoviesTable();
+        },
+
+        setMoviePageSize: function (size) {
+            uiState.movies.pageSize = size;
+            uiState.movies.page = 1;
+            renderMoviesTable();
+        },
+
         moveProject: function (index, direction) {
+            if (normalizeSearchText(uiState.projects.query)) return;
             const newIndex = index + direction;
             if (newIndex < 0 || newIndex >= state.projects.length) return;
             const temp = state.projects[index];
             state.projects[index] = state.projects[newIndex];
             state.projects[newIndex] = temp;
+            if (uiState.projects.pageSize > 0) {
+                uiState.projects.page = Math.floor(newIndex / uiState.projects.pageSize) + 1;
+            }
             renderProjectsTable();
             markDirty();
             autoSaveLocal();
@@ -573,11 +804,15 @@
         },
 
         moveMovie: function (index, direction) {
+            if (normalizeSearchText(uiState.movies.query)) return;
             const newIndex = index + direction;
             if (newIndex < 0 || newIndex >= state.movies.length) return;
             const temp = state.movies[index];
             state.movies[index] = state.movies[newIndex];
             state.movies[newIndex] = temp;
+            if (uiState.movies.pageSize > 0) {
+                uiState.movies.page = Math.floor(newIndex / uiState.movies.pageSize) + 1;
+            }
             renderMoviesTable();
             markDirty();
             autoSaveLocal();
@@ -671,6 +906,52 @@
         movImageInput.addEventListener('change', refreshMoviePreview);
     }
 
+    if (projectSearchInput) {
+        projectSearchInput.addEventListener('input', function () {
+            uiState.projects.query = this.value;
+            uiState.projects.page = 1;
+            if (btnClearProjectSearch) {
+                btnClearProjectSearch.style.display = this.value ? 'flex' : 'none';
+            }
+            renderProjectsTable();
+        });
+    }
+    if (btnClearProjectSearch) {
+        btnClearProjectSearch.addEventListener('click', function () {
+            uiState.projects.query = '';
+            uiState.projects.page = 1;
+            if (projectSearchInput) {
+                projectSearchInput.value = '';
+                projectSearchInput.focus();
+            }
+            this.style.display = 'none';
+            renderProjectsTable();
+        });
+    }
+
+    if (movieSearchInput) {
+        movieSearchInput.addEventListener('input', function () {
+            uiState.movies.query = this.value;
+            uiState.movies.page = 1;
+            if (btnClearMovieSearch) {
+                btnClearMovieSearch.style.display = this.value ? 'flex' : 'none';
+            }
+            renderMoviesTable();
+        });
+    }
+    if (btnClearMovieSearch) {
+        btnClearMovieSearch.addEventListener('click', function () {
+            uiState.movies.query = '';
+            uiState.movies.page = 1;
+            if (movieSearchInput) {
+                movieSearchInput.value = '';
+                movieSearchInput.focus();
+            }
+            this.style.display = 'none';
+            renderMoviesTable();
+        });
+    }
+
     projectForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const editIdx = parseInt(document.getElementById('projectEditIndex').value, 10);
@@ -699,6 +980,10 @@
             showToast("Đã cập nhật dự án (đang đồng bộ...)");
         } else {
             state.projects.unshift(projectObj);
+            uiState.projects.page = 1;
+            uiState.projects.query = '';
+            if (projectSearchInput) projectSearchInput.value = '';
+            if (btnClearProjectSearch) btnClearProjectSearch.style.display = 'none';
             showToast("Đã thêm dự án mới (đang đồng bộ...)");
         }
 
@@ -727,6 +1012,10 @@
             showToast("Đã cập nhật poster phim (đang đồng bộ...)");
         } else {
             state.movies.unshift(movieObj);
+            uiState.movies.page = 1;
+            uiState.movies.query = '';
+            if (movieSearchInput) movieSearchInput.value = '';
+            if (btnClearMovieSearch) btnClearMovieSearch.style.display = 'none';
             showToast("Đã thêm poster phim mới (đang đồng bộ...)");
         }
 

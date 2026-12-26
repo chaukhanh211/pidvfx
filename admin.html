@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
     <!-- Admin Stylesheet -->
-    <link rel="stylesheet" href="css/admin.css?v=3">
+    <link rel="stylesheet" href="css/admin.css?v=4">
 </head>
 
 <body>
@@ -89,6 +89,11 @@
             <div class="section-toolbar">
                 <h3 class="toolbar-title">Danh sách Video Projects (<span id="projectCount">0</span>)</h3>
                 <div class="toolbar-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="projectSearchInput" class="search-input" placeholder="Tìm tên dự án, thể loại..." autocomplete="off">
+                        <button type="button" class="search-clear-btn" id="btnClearProjectSearch" title="Xóa tìm kiếm" style="display: none;">&times;</button>
+                    </div>
                     <button class="btn-add" id="btnOpenAddProject">
                         <i class="fas fa-plus"></i> Thêm Video Mới
                     </button>
@@ -99,12 +104,12 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th style="width: 50px;">Thứ Tự</th>
-                            <th style="width: 110px;">Thumbnail</th>
-                            <th>Tên Dự Án / Thể Loại</th>
-                            <th>Link YouTube</th>
-                            <th style="width: 100px;">Trạng Thái</th>
-                            <th style="width: 140px; text-align: right;">Thao Tác</th>
+                            <th style="width: 60px;">Thứ Tự</th>
+                            <th style="width: 120px;">Thumbnail</th>
+                            <th style="min-width: 220px;">Tên Dự Án / Thể Loại</th>
+                            <th style="width: 120px;">Link YouTube</th>
+                            <th style="width: 125px; text-align: center;">Trạng Thái</th>
+                            <th style="width: 115px; text-align: right;">Thao Tác</th>
                         </tr>
                     </thead>
                     <tbody id="projectsTableBody">
@@ -112,6 +117,7 @@
                     </tbody>
                 </table>
             </div>
+            <div class="pagination-bar" id="projectsPagination"></div>
         </section>
 
         <!-- TAB 2: FEATURED MOVIES POSTER SLIDER -->
@@ -119,6 +125,11 @@
             <div class="section-toolbar">
                 <h3 class="toolbar-title">Danh sách Poster Phim (<span id="movieCount">0</span>)</h3>
                 <div class="toolbar-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="movieSearchInput" class="search-input" placeholder="Tìm tên phim, đường dẫn ảnh..." autocomplete="off">
+                        <button type="button" class="search-clear-btn" id="btnClearMovieSearch" title="Xóa tìm kiếm" style="display: none;">&times;</button>
+                    </div>
                     <button class="btn-add" id="btnOpenAddMovie">
                         <i class="fas fa-plus"></i> Thêm Poster Mới
                     </button>
@@ -133,7 +144,7 @@
                             <th style="width: 70px;">Poster</th>
                             <th style="min-width: 180px;">Tên Phim / Series</th>
                             <th style="max-width: 250px;">Đường Dẫn Ảnh</th>
-                            <th style="width: 110px; text-align: center;">Trạng Thái</th>
+                            <th style="width: 125px; text-align: center;">Trạng Thái</th>
                             <th style="width: 120px; text-align: right;">Thao Tác</th>
                         </tr>
                     </thead>
@@ -142,6 +153,7 @@
                     </tbody>
                 </table>
             </div>
+            <div class="pagination-bar" id="moviesPagination"></div>
         </section>
 
         <!-- TAB 3: GOOGLE DRIVE & SETTINGS -->
@@ -296,7 +308,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="script/admin.js?v=3"></script>
+    <script src="script/admin.js?v=4"></script>
 </body>
 
 </html>
